@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\School;
+use App\Models\AcademicYear;
 use App\Models\User;
 use App\Notifications\SchoolInvitationNotification;
 use App\Services\AuditLogger;
@@ -52,6 +53,7 @@ class OwnerSchoolController extends Controller
             $auditLogger->record('platform.school_created', null, School::class, (string) $school->id, [
                 'subdomain' => $school->subdomain,
             ]);
+            $this->ensureOnboarding($school, $data, $auditLogger);
 
             return $school;
         });
@@ -72,6 +74,7 @@ class OwnerSchoolController extends Controller
                 ...$data,
                 'slug' => Str::slug($data['name']),
             ]);
+            $this->ensureOnboarding($school, $data, $auditLogger);
             $auditLogger->record('platform.school_updated', null, School::class, (string) $school->id, [
                 'subdomain' => $school->subdomain,
             ]);
@@ -228,6 +231,39 @@ class OwnerSchoolController extends Controller
                 Rule::unique('schools', 'subdomain')->ignore($school?->id),
             ],
             'workspace_domain' => ['nullable', 'string', 'max:190'],
+            'school_code' => ['nullable', 'string', 'max:32'],
+            'school_type' => ['nullable', 'string', 'max:32', Rule::in(['SK', 'SJKC', 'SJKT', 'SMK', 'Prasekolah', 'Kolej Tingkatan 6'])],
+            'state' => ['nullable', 'string', 'max:64'],
+            'ppd' => ['nullable', 'string', 'max:120'],
+            'pic_name' => ['nullable', 'string', 'max:120'],
+            'pic_role' => ['nullable', 'string', 'max:64', Rule::in(['Pengetua', 'Guru Besar', 'PK Pentadbiran', 'Admin Sekolah'])],
+            'pic_email' => ['nullable', 'email:rfc', 'max:190'],
+            'pic_phone' => ['nullable', 'string', 'max:40'],
         ]);
+    }
+
+    private function ensureOnboarding(School $school, array $data, AuditLogger $auditLogger): void
+    {
+        $year = (int) date('Y');
+        $academicYear = AcademicYear::firstOrCreate(
+            ['school_id' => $school->id, 'year' => $year],
+            ['name' => (string) $year, 'status' => 'draft']
+        );
+
+        if (! empty($data['pic_email'])) {
+            $email = strtolower(trim($data['pic_email']));
+            $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->lockForUpdate()->first();
+            if (! $user) {
+                $user = User::create(['name' => $data['pic_name'] ?: $email, 'email' => $email, 'password' => Str::random(64)]);
+            }
+            if ($user->platform_role === null) {
+                $school->members()->syncWithoutDetaching([$user->id => [
+                    'role' => 'school_admin', 'status' => 'active', 'joined_at' => now(), 'left_at' => null,
+                ]]);
+                $auditLogger->record('platform.school_pic_provisioned', $school, User::class, (string) $user->id, ['email' => $email, 'role' => 'school_admin']);
+            }
+        }
+
+        $auditLogger->record('platform.school_onboarding_prepared', $school, AcademicYear::class, (string) $academicYear->id, ['year' => $year]);
     }
 }
