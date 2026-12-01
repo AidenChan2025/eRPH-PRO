@@ -48,3 +48,25 @@ h1,h2,h3{font-family:Manrope,Inter,sans-serif}
 @media(max-width:767px){
   .site-wrap,.shell,.main,.layout,.workspace-shell,.home-hero,.hero,.section-inner,.nav{width:100%!important;max-width:none!important;margin-inline:auto;padding-inline:16px;box-sizing:border-box}
 }
+
+/* Unified Stitch application chrome. Keep this block last so legacy page-local
+   rules inherit the same visual language without changing their contracts. */
+:root{--primary:#24389c;--primary-dark:#1b2b8c;--accent:#8f4700;--canvas:#f8f9fa;--surface:#fff;--ink:#191c1d;--muted:#454652;--line:#c5c5d4;--soft:#eef0ff;--header-height:72px}
+body{background:var(--canvas);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+h1,h2,h3,.brand{font-family:Manrope,Inter,ui-sans-serif,sans-serif}
+.site-header,.top,.topbar,body>header,.shell>header{position:sticky;top:0;z-index:20;min-height:var(--header-height);margin:0;border:0;border-bottom:1px solid rgba(197,197,212,.72);border-radius:0;background:rgba(248,249,250,.86);backdrop-filter:blur(18px);box-shadow:0 8px 24px rgba(25,28,29,.05)}
+.site-header{display:flex;align-items:center;gap:24px;width:100%;padding:8px max(20px,calc((100% - 1200px)/2));}
+.top,.topbar,body>header,.shell>header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-inline:max(20px,calc((100% - 1200px)/2))}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink)!important;font-weight:800;letter-spacing:-.04em;text-decoration:none;white-space:nowrap}
+.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--primary)!important;color:#fff;box-shadow:0 7px 16px rgba(36,56,156,.18)}
+.nav,.navlinks,header nav{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-left:auto;min-width:0}
+.nav a,.navlinks a,header nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;color:var(--muted)!important;font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap;transition:background .18s ease,color .18s ease,transform .18s ease}
+.nav a:hover,.navlinks a:hover,header nav a:hover,.nav a[aria-current=page],.navlinks a[aria-current=page]{background:var(--soft);color:var(--primary)!important;transform:translateY(-1px)}
+.nav .nav-cta,.navlinks .nav-cta,header nav .nav-cta{background:var(--primary);color:#fff!important;font-weight:750}.nav .nav-cta:hover,.navlinks .nav-cta:hover,header nav .nav-cta:hover{background:var(--primary-dark);color:#fff!important}
+.user,.top span:last-child{display:inline-flex;align-items:center;max-width:32vw;min-height:38px;padding:0 13px;overflow:hidden;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted)!important;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+button,.button{border-radius:10px!important;background:var(--primary)!important;color:#fff!important}.button:hover,button:hover{background:var(--primary-dark)!important}
+.mobile-menu-toggle{display:none;border:1px solid var(--line);background:#fff!important;color:var(--ink)!important;width:40px;height:40px;padding:0;box-shadow:none!important}
+.mobile-menu-toggle svg{width:19px;height:19px}
+@media(max-width:767px){
+  .site-header{position:sticky;width:100%;padding:8px 16px}.site-header .nav{display:none;position:absolute;top:calc(100% + 1px);left:0;right:0;align-items:stretch;flex-direction:column;gap:3px;padding:10px 16px 14px;border-bottom:1px solid var(--line);background:rgba(248,249,250,.97);box-shadow:0 16px 28px rgba(25,28,29,.09)}.site-header .nav.is-open{display:flex}.site-header .nav a{width:100%;justify-content:flex-start}.site-header .mobile-menu-toggle{display:grid;place-items:center;margin-left:auto}.top,.topbar,body>header,.shell>header{min-height:64px;padding-inline:16px}.top nav,body>header nav,.shell>header nav{max-width:62vw;overflow-x:auto;scrollbar-width:none}.top nav::-webkit-scrollbar,body>header nav::-webkit-scrollbar,.shell>header nav::-webkit-scrollbar{display:none}.user,.top span:last-child{max-width:45vw}.main,.layout,.workspace-shell,.shell{width:100%!important;max-width:none!important;padding-inline:16px!important}.site-header~.site-wrap{width:100%}
+}
