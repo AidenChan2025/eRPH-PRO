@@ -46,7 +46,7 @@ class OwnerSchoolController extends Controller
             }
             $school = School::create([
                 ...$data,
-                'slug' => Str::slug($data['name']),
+                'slug' => Str::slug($data['name']) ?: $data['subdomain'],
                 'is_active' => true,
                 'idempotency_key' => $key,
             ]);
@@ -72,7 +72,7 @@ class OwnerSchoolController extends Controller
         DB::transaction(function () use ($school, $data, $auditLogger): void {
             $school->update([
                 ...$data,
-                'slug' => Str::slug($data['name']),
+                'slug' => Str::slug($data['name']) ?: $data['subdomain'],
             ]);
             $this->ensureOnboarding($school, $data, $auditLogger);
             $auditLogger->record('platform.school_updated', null, School::class, (string) $school->id, [
@@ -211,11 +211,15 @@ class OwnerSchoolController extends Controller
 
     private function validated(Request $request, ?School $school = null): array
     {
+        $request->merge([
+            'subdomain' => strtolower(trim((string) $request->input('subdomain', ''))),
+        ]);
+
         return $request->validate([
             'name' => [
                 'required', 'string', 'max:120',
-                function (string $attribute, mixed $value, \Closure $fail) use ($school): void {
-                    $slug = Str::slug((string) $value);
+                function (string $attribute, mixed $value, \Closure $fail) use ($request, $school): void {
+                    $slug = Str::slug((string) $value) ?: strtolower(trim((string) $request->input('subdomain', '')));
                     $query = School::query()->where('slug', $slug);
                     if ($school) {
                         $query->where('id', '!=', $school->id);
