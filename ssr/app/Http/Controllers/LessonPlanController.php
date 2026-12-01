@@ -71,7 +71,7 @@ class LessonPlanController extends Controller
         abort_unless($profile, 422, 'A teacher profile is required before creating a lesson plan.');
 
         $data = $request->validate([
-            'lesson_date' => ['required', 'date'], 'week_no' => ['nullable', 'integer', 'min:1', 'max:53'], 'slot_id' => ['nullable', 'integer'],
+            'lesson_date' => ['required', 'date'], 'teaching_mode' => ['nullable', 'in:solo,co_teaching'], 'week_no' => ['nullable', 'integer', 'min:1', 'max:53'], 'slot_id' => ['nullable', 'integer'],
             'assignment_id' => ['nullable', 'integer'],
             'subject' => ['required_without:assignment_id', 'string', 'max:120'],
             'class_name' => ['required_without:assignment_id', 'string', 'max:120'],
@@ -121,6 +121,7 @@ class LessonPlanController extends Controller
                 'lesson_date' => $data['lesson_date'],
                 'subject' => $data['subject'],
                 'class_name' => $data['class_name'],
+                'teaching_mode' => $data['teaching_mode'] ?? 'solo',
                 'is_relief' => $request->boolean('is_relief'), 'relief_reason' => $data['relief_reason'] ?? null,
                 'status' => 'draft',
                 'current_version' => 1,
@@ -164,7 +165,7 @@ class LessonPlanController extends Controller
         abort_unless($lessonPlan->school_id === $school->id && $lessonPlan->teacher_profile_id === $profile->id, 403);
         abort_if(in_array($lessonPlan->status, ['approved', 'archived'], true), 422, 'Approved and archived lesson plans are read-only.');
         $data = $request->validate([
-            'lesson_date' => ['required', 'date'], 'week_no' => ['nullable', 'integer', 'min:1', 'max:53'], 'slot_id' => ['nullable', 'integer'], 'subject' => ['required_without:assignment_id', 'string', 'max:120'],
+            'lesson_date' => ['required', 'date'], 'teaching_mode' => ['nullable', 'in:solo,co_teaching'], 'week_no' => ['nullable', 'integer', 'min:1', 'max:53'], 'slot_id' => ['nullable', 'integer'], 'subject' => ['required_without:assignment_id', 'string', 'max:120'],
             'assignment_id' => ['nullable', 'integer'],
             'class_name' => ['required_without:assignment_id', 'string', 'max:120'], 'title' => ['required', 'string', 'max:240'],
             'is_relief' => ['sometimes', 'boolean'], 'relief_reason' => ['nullable', 'string', 'max:255'],
@@ -203,7 +204,8 @@ class LessonPlanController extends Controller
             $previousContent = (array) ($lessonPlan->versions()->latest('version')->value('content') ?? []);
             $content = array_replace($previousContent, collect($data)->only($this->contentKeys())->toArray());
             $this->assertContentConsistency($content);
-            $lessonPlan->update(['teacher_class_assignment_id' => $assignment?->id ?? $lessonPlan->teacher_class_assignment_id, 'lesson_date' => $data['lesson_date'], 'subject' => $data['subject'], 'class_name' => $data['class_name'], 'is_relief' => $request->boolean('is_relief'), 'relief_reason' => $data['relief_reason'] ?? null, 'current_version' => $nextVersion, 'status' => 'draft']);
+            $updated = LessonPlan::whereKey($lessonPlan->id)->where('current_version', $lessonPlan->current_version)->update(['teacher_class_assignment_id' => $assignment?->id ?? $lessonPlan->teacher_class_assignment_id, 'lesson_date' => $data['lesson_date'], 'subject' => $data['subject'], 'class_name' => $data['class_name'], 'teaching_mode' => $data['teaching_mode'] ?? $lessonPlan->teaching_mode, 'is_relief' => $request->boolean('is_relief'), 'relief_reason' => $data['relief_reason'] ?? null, 'current_version' => $nextVersion, 'status' => 'draft']);
+            abort_if($updated !== 1, 409, 'This lesson plan changed while you were editing it. Reload before saving.');
             $lessonPlan->versions()->create([
                 'version' => $nextVersion, 'created_by' => $request->user()->id, 'source' => 'manual',
                 'change_note' => $data['change_note'] ?? null,
@@ -213,6 +215,15 @@ class LessonPlanController extends Controller
         $auditLogger->record('lesson_plan.version_created', $school, LessonPlan::class, (string) $lessonPlan->id, ['version' => $nextVersion]);
 
         return redirect()->route('rph.edit', $lessonPlan)->with('status', "Version {$nextVersion} saved.");
+    }
+
+    public function soloFallback(Request $request, LessonPlan $lessonPlan): \Illuminate\Http\RedirectResponse
+    {
+        $school = $request->attributes->get('school');
+        abort_unless($lessonPlan->school_id === $school->id, 404);
+        abort_unless(TeacherProfile::where('school_id', $school->id)->where('user_id', $request->user()->id)->whereKey($lessonPlan->teacher_profile_id)->exists(), 403);
+        $lessonPlan->update(['teaching_mode' => 'solo']);
+        return back()->with('status', 'Solo fallback enabled for this lesson plan.');
     }
 
     private function assignmentForTeacher(?int $assignmentId, $school, TeacherProfile $profile): ?TeacherClassAssignment

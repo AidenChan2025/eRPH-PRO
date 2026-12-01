@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(SupportContentSeeder::class);
         $this->call(BpkDskpSeeder::class);
+        $this->call(Kp2027CurriculumSeeder::class);
 
         $school = \App\Models\School::query()->updateOrCreate(
             ['subdomain' => 'demo'],

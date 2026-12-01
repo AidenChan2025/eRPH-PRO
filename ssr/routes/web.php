@@ -149,6 +149,7 @@ Route::middleware('school')->group(function () {
         Route::get('/rph/{lessonPlan}/edit', [LessonPlanController::class, 'edit'])->name('rph.edit');
         Route::put('/rph/{lessonPlan}', [LessonPlanController::class, 'update'])->name('rph.update');
         Route::post('/rph/{lessonPlan}/submit', [LessonPlanController::class, 'submit'])->name('rph.submit');
+        Route::post('/rph/{lessonPlan}/solo-fallback', [LessonPlanController::class, 'soloFallback'])->name('rph.solo-fallback');
     });
     Route::middleware(['auth', 'school.member:school_admin,principal,vice_principal', 'permission:school.users.manage'])->prefix('/admin/student-affairs')->group(function () {
         Route::get('/', [\App\Http\Controllers\StudentAffairsController::class, 'index'])->name('school.student-affairs');

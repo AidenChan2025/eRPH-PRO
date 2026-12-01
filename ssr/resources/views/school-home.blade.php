@@ -111,5 +111,10 @@
     </main>
     <footer class="footer"><div class="footer-inner"><span>{{ $school->name }}</span><span>Powered by eRPH Pro · Server-rendered workspace</span></div></footer>
 </div>
+@guest
+<aside id="login-invite" class="login-invite" hidden role="dialog" aria-modal="false" aria-labelledby="login-invite-title"><button type="button" class="login-invite-close" aria-label="Dismiss">×</button><span class="eyebrow">{{ $school->name }} workspace</span><h2 id="login-invite-title">Join your school workspace.</h2><p>Use your authorised Google Workspace account to continue.</p><a class="button button-primary" href="{{ route('auth.google.redirect') }}">Continue with Google</a></aside>
+<style>.login-invite{position:fixed;right:22px;bottom:22px;z-index:20;width:min(360px,calc(100vw - 44px));padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 20px 55px #17203322}.login-invite[hidden]{display:none}.login-invite h2{margin:10px 0 6px;font-size:24px}.login-invite p{margin:0;color:var(--muted);font-size:14px}.login-invite .button{margin-top:18px}.login-invite-close{position:absolute;right:12px;top:8px;border:0;background:none;color:var(--muted);font-size:25px;cursor:pointer}</style>
+<script>(()=>{const k='erphpro.login-invite.dismissed';const e=document.getElementById('login-invite');if(!e||sessionStorage.getItem(k))return;e.hidden=false;e.querySelector('button').addEventListener('click',()=>{sessionStorage.setItem(k,'1');e.hidden=true})})();</script>
+@endguest
 </body>
 </html>
