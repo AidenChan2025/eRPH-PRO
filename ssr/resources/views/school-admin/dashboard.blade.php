@@ -1,10 +1,8 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>School administration · {{ $school->name }}</title>
-    <link rel="stylesheet" href="{{ asset('css/erph-design-system.css') }}">
-    <style>
+@extends('school-admin.layout')
+@section('title', 'School administration')
+@section('page_title', 'School administration')
+@section('content')
+<style>
         :root{--ink:#172033;--muted:#687386;--blue:#2563eb;--line:#e5eaf2;--canvas:#f7f9fc}
         *{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:15px Arial,sans-serif}
         .top{height:72px;padding:0 34px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line)}
@@ -23,11 +21,6 @@
         .sub{display:block;margin-top:3px;color:var(--muted);font-size:12px}.pill{display:inline-flex;padding:5px 9px;border-radius:99px;color:#2563eb;background:#eef4ff;font-size:12px;font-weight:700}.pill.inactive{color:#687386;background:#f0f2f5}
         td form{display:flex;align-items:center;gap:6px}td form select{min-height:32px;padding:5px 7px;font-size:12px}td form button{min-height:32px;padding:0 9px;font-size:12px}
         @media(max-width:700px){.top{padding:0 18px}.main{padding:30px 16px}.heading{display:block}.fields{grid-template-columns:1fr}}
-    </style>
-</head>
-<body>
-<header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span><span>eRPH Pro</span></div><span>{{ $school->name }} · School administration</span></header>
-<main class="main">
     <div class="heading"><div><span class="eyebrow">{{ $school->subdomain }} / administration</span><h1>School people</h1><p>Manage the people and official records belonging to this school.</p></div><p><a class="pill" href="{{ route('school.student-affairs') }}">Student Affairs &amp; PBD</a> <a class="pill" href="{{ route('school.billing') }}">Billing</a></p></div>
     @if(session('status'))<div class="success">{{ session('status') }}</div>@endif
     @if($errors->any())<div class="error">{{ $errors->first() }}</div>@endif
@@ -54,6 +47,4 @@
             <tr><td><span class="person">{{ $teacher->user->name }}</span><span class="sub">{{ $teacher->user->email }}</span></td><td>{{ $teacher->staff_no ?: '—' }}</td><td>{{ $teacher->position ?: 'Teacher' }}</td><td><span class="pill {{ $teacher->employment_status !== 'active' ? 'inactive' : '' }}">{{ ucfirst($teacher->employment_status) }}</span></td><td>{{ $teacher->joined_school_on?->format('d M Y') ?: '—' }}</td><td><form method="post" action="{{ route('school.admin.people.update', $teacher->user) }}">@csrf @method('PUT')<select name="role"><option value="teacher" @selected($member?->pivot->role === 'teacher')>Teacher</option><option value="school_admin" @selected($member?->pivot->role === 'school_admin')>School admin</option><option value="principal" @selected($member?->pivot->role === 'principal')>Principal</option><option value="vice_principal" @selected($member?->pivot->role === 'vice_principal')>Vice principal</option></select><select name="status"><option value="active" @selected($member?->pivot->status === 'active')>Active</option><option value="inactive" @selected($member?->pivot->status === 'inactive')>Inactive</option></select><button type="submit">Update</button></form></td></tr>
         @empty<tr><td colspan="6">No teacher profiles have been added yet.</td></tr>@endforelse
     </tbody></table></div></section>
-</main>
-</body>
-</html>
+@endsection
