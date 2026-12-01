@@ -1,25 +1,24 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Platform overview · eRPH Pro</title></head>
-<body>
-<header><strong>eRPH Pro · Platform Owner</strong><nav aria-label="Platform navigation">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Platform overview · eRPH Pro</title>
+<link rel="stylesheet" href="{{ asset('css/erph-design-system.css') }}">
+<style>
+.owner-shell{width:clamp(80vw,90vw,1800px);margin:32px auto;padding:0 24px}.owner-top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:28px;border-bottom:1px solid var(--line)}.owner-brand{font-weight:800}.owner-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.owner-nav a,.owner-nav button{min-height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:650;text-decoration:none;cursor:pointer}.owner-nav a:hover,.owner-nav button:hover{background:var(--emerald-soft);color:var(--emerald-dark)}.owner-hero{padding:38px 0 24px}.owner-eyebrow{margin:0;color:var(--emerald-dark);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.owner-hero h1{margin:8px 0 10px;font-size:clamp(36px,5vw,58px)}.owner-muted{color:var(--muted)}.owner-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:10px 0 28px}.owner-stat,.owner-panel{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 12px 32px rgba(15,23,42,.06)}.owner-stat{padding:20px}.owner-stat dt{color:var(--muted);font-size:13px;font-weight:650}.owner-stat dd{margin:10px 0 0;font-size:34px;font-weight:800;letter-spacing:-.05em}.owner-panels{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:20px}.owner-panel{overflow:hidden}.owner-panel-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border-bottom:1px solid var(--line)}.owner-panel h2{margin:0;font-size:22px}.owner-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border-radius:10px;background:var(--emerald);color:#fff;font-weight:750;text-decoration:none}.owner-button:hover{background:var(--emerald-dark)}.owner-list{padding:0 24px}.owner-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}.owner-row:last-child{border-bottom:0}.owner-row strong{display:block}.owner-row small{display:block;margin-top:3px;color:var(--muted)}.owner-badge{display:inline-flex;padding:5px 9px;border-radius:999px;background:var(--emerald-soft);color:var(--emerald-dark);font-size:12px;font-weight:750;white-space:nowrap}.owner-audit{display:grid;padding:0 24px}.owner-audit-item{padding:18px 0;border-bottom:1px solid var(--line)}.owner-audit-item:last-child{border-bottom:0}.owner-audit-item code{display:inline-block;padding:4px 8px;border-radius:999px;background:#f1f5f9;color:var(--ink);font-size:12px;font-weight:700}.owner-audit-item time{display:block;margin-top:7px;color:var(--muted);font-size:13px}.owner-empty{padding:24px;color:var(--muted)}
+@media(max-width:900px){.owner-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.owner-panels{grid-template-columns:1fr}}@media(max-width:600px){.owner-shell{width:100%;margin:20px auto;padding:0 16px}.owner-top{align-items:flex-start;flex-direction:column}.owner-nav{width:100%;overflow:auto;flex-wrap:nowrap}.owner-stats{grid-template-columns:1fr}.owner-panel-head{align-items:flex-start;flex-direction:column}.owner-row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><div class="owner-shell">
+<header class="owner-top"><strong class="owner-brand">eRPH Pro · Platform Owner</strong><nav class="owner-nav" aria-label="Platform navigation">
 @if(in_array('platform.schools.view', $permissions, true)) <a href="{{ route('owner.schools.index') }}">Schools</a> @endif
 @if(in_array('platform.accounts.manage', $permissions, true)) <a href="{{ route('owner.accounts.index') }}">Accounts</a> @endif
 @if(in_array('platform.team.manage', $permissions, true)) <a href="{{ route('owner.team.index') }}">Team</a> @endif
 @if(in_array('platform.runtime.view', $permissions, true)) <a href="{{ route('owner.runtime') }}">Runtime</a> @endif
 @if(in_array('platform.audit.view', $permissions, true)) <a href="{{ route('owner.audit') }}">Audit</a> @endif
-{{-- Modules outside the Gate 3 usable set are deliberately not rendered. --}}
 <form method="post" action="{{ route('owner.logout') }}">@csrf<button type="submit">Sign out</button></form>
 </nav></header>
-<main>
-<p>Platform overview · outside a school tenant</p><h1>Overview</h1>
-<p>Metrics are limited to the platform permissions granted to this operator.</p>
-<section aria-label="Platform metrics"><dl><dt>Total schools</dt><dd>{{ $metrics['schools'] }}</dd><dt>Active schools</dt><dd>{{ $metrics['active_schools'] }}</dd>
-@if($metrics['pending_invitations'] !== null)<dt>Pending invitations</dt><dd>{{ $metrics['pending_invitations'] }}</dd>@endif
-@if($metrics['platform_operators'] !== null)<dt>Platform operators</dt><dd>{{ $metrics['platform_operators'] }}</dd>@endif</dl></section>
-@if(in_array('platform.schools.view', $permissions, true))<section><h2>Schools</h2>@forelse($schools as $school)<article><strong>{{ $school->name }}</strong><span>{{ $school->subdomain }}.{{ config('app.school_base_domain', 'erphpro.com') }} · {{ $school->members_count }} members · {{ $school->is_active ? 'Active' : 'Inactive' }}</span></article>@empty<p>No schools registered.</p>@endforelse</section>@else<p>School directory unavailable for this role.</p>@endif
-@if(in_array('platform.audit.view', $permissions, true))<section><h2>Recent audit activity</h2>@forelse($recentAudits as $audit)<p><code>{{ $audit->action }}</code> · {{ $audit->created_at }}</p>@empty<p>No audit activity recorded.</p>@endforelse</section>@endif
-</main>
-</body>
-</html>
-<link rel="stylesheet" href="{{ asset('css/erph-design-system.css') }}">
+<main><section class="owner-hero"><p class="owner-eyebrow">Platform overview · outside a school tenant</p><h1>Overview</h1><p class="owner-muted">Metrics are limited to the platform permissions granted to this operator.</p></section>
+<section class="owner-stats" aria-label="Platform metrics"><dl class="owner-stat"><dt>Total schools</dt><dd>{{ $metrics['schools'] }}</dd></dl><dl class="owner-stat"><dt>Active schools</dt><dd>{{ $metrics['active_schools'] }}</dd></dl>@if($metrics['pending_invitations'] !== null)<dl class="owner-stat"><dt>Pending invitations</dt><dd>{{ $metrics['pending_invitations'] }}</dd></dl>@endif @if($metrics['platform_operators'] !== null)<dl class="owner-stat"><dt>Platform operators</dt><dd>{{ $metrics['platform_operators'] }}</dd></dl>@endif</section>
+<div class="owner-panels">@if(in_array('platform.schools.view', $permissions, true))<section class="owner-panel"><div class="owner-panel-head"><h2>Schools</h2><a class="owner-button" href="{{ route('owner.schools.create') }}">{{ $schools->isEmpty() ? 'Create first school' : 'Add school' }}</a></div><div class="owner-list">@forelse($schools as $school)<article class="owner-row"><div><strong>{{ $school->name }}</strong><small>{{ $school->subdomain }}.{{ config('app.school_base_domain', 'erphpro.com') }} · {{ $school->members_count }} members</small></div><span class="owner-badge">{{ $school->is_active ? 'Active' : 'Inactive' }}</span></article>@empty<p class="owner-empty">No schools registered.</p>@endforelse</div></section>@else<p class="owner-muted">School directory unavailable for this role.</p>@endif
+@if(in_array('platform.audit.view', $permissions, true))<section class="owner-panel"><div class="owner-panel-head"><h2>Recent audit activity</h2></div><div class="owner-audit">@forelse($recentAudits as $audit)<article class="owner-audit-item"><code>{{ $audit->action }}</code><time>{{ $audit->created_at }}</time></article>@empty<p class="owner-empty">No audit activity recorded.</p>@endforelse</div></section>@endif</div>
+</main></div></body></html>
