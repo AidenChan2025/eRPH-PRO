@@ -438,3 +438,24 @@ check_host_parity "$release_version"
 
 healthy=1
 echo "SSR deployment healthy: $health_payload"
+
+# Automatically prune old releases after a verified healthy switch.
+keep_releases="${SSR_KEEP_RELEASES:-2}"
+if [[ "$keep_releases" =~ ^[0-9]+$ ]] && (( keep_releases >= 1 )); then
+  active_real="$(cd -P "$SSR_CURRENT_LINK" && pwd -P)"
+  kept=0
+  while IFS= read -r old_dir; do
+    [[ -n "$old_dir" && -d "$old_dir" ]] || continue
+    old_real="$(cd -P "$old_dir" && pwd -P)"
+    if [[ "$old_real" == "$active_real" ]]; then
+      ((kept += 1))
+      continue
+    fi
+    if (( kept < keep_releases )); then
+      ((kept += 1))
+      continue
+    fi
+    rm -rf -- "$old_dir"
+    echo "Pruned old SSR release: $old_dir"
+  done < <(ls -1dt "$SSR_RELEASES_DIR"/*/ 2>/dev/null || true)
+fi
