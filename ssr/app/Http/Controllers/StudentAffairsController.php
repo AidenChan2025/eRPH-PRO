@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\{Student,StudentAttendance,StudentDiscipline,PbdAssessment};
+use App\Services\RphAiAssistant;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 class StudentAffairsController extends Controller {
@@ -9,4 +10,5 @@ class StudentAffairsController extends Controller {
     public function attendance(Request $request) { $school=$request->attributes->get('school'); $data=$request->validate(['student_id'=>'required|integer','attendance_date'=>'required|date','status'=>'required|in:present,absent,late,excused','reason'=>'nullable|string|max:255']); $student=Student::whereKey($data['student_id'])->where('school_id',$school->id)->firstOrFail(); StudentAttendance::updateOrCreate(['school_id'=>$school->id,'student_id'=>$student->id,'attendance_date'=>$data['attendance_date']], [...$data,'school_id'=>$school->id,'recorded_by'=>$request->user()->id]); return back()->with('status','Attendance recorded.'); }
     public function discipline(Request $request) { $school=$request->attributes->get('school'); $data=$request->validate(['student_id'=>'required|integer','incident_date'=>'required|date','category'=>'required|string|max:80','description'=>'required|string|max:5000','action_taken'=>'nullable|string|max:255']); $student=Student::whereKey($data['student_id'])->where('school_id',$school->id)->firstOrFail(); StudentDiscipline::create([...$data,'school_id'=>$school->id,'recorded_by'=>$request->user()->id]); return back()->with('status','Discipline record saved.'); }
     public function pbd(Request $request) { $school=$request->attributes->get('school'); $data=$request->validate(['student_id'=>'required|integer','subject'=>'required|string|max:120','standard'=>'nullable|string|max:120','band'=>'required|integer|min:1|max:6','evidence'=>'nullable|string|max:5000','assessed_on'=>'required|date']); $student=Student::whereKey($data['student_id'])->where('school_id',$school->id)->firstOrFail(); PbdAssessment::create([...$data,'school_id'=>$school->id,'assessed_by'=>$request->user()->id]); return back()->with('status','PBD assessment saved.'); }
+    public function aiSuggestPbd(Request $request, RphAiAssistant $assistant) { $data=$request->validate(['grade_level'=>'required|string|max:40','subject'=>'required|string|max:120','standard'=>'nullable|string|max:120','evidence'=>'nullable|string|max:5000','curriculum_version'=>'nullable|string|max:40']); return response()->json(['data'=>$assistant->suggestPbd($data)]); }
 }

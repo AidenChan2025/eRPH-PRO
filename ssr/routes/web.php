@@ -146,6 +146,7 @@ Route::middleware('school')->group(function () {
         Route::get('/rph/create', [LessonPlanController::class, 'create'])->name('rph.create');
         Route::post('/rph', [LessonPlanController::class, 'store'])->name('rph.store');
         Route::post('/workspace/lesson-plans/ai-generate', [\App\Http\Controllers\LessonPlanAiController::class, 'generate'])->name('lesson-plans.ai-generate');
+        Route::middleware('throttle:20,1')->post('/rph/ai-coteaching-split', [\App\Http\Controllers\LessonPlanAiController::class, 'coTeachingSplit'])->name('rph.ai-coteaching-split');
         Route::get('/rph/{lessonPlan}/edit', [LessonPlanController::class, 'edit'])->name('rph.edit');
         Route::put('/rph/{lessonPlan}', [LessonPlanController::class, 'update'])->name('rph.update');
         Route::post('/rph/{lessonPlan}/submit', [LessonPlanController::class, 'submit'])->name('rph.submit');
@@ -157,6 +158,7 @@ Route::middleware('school')->group(function () {
         Route::post('/attendance', [\App\Http\Controllers\StudentAffairsController::class, 'attendance'])->name('school.student-affairs.attendance.store');
         Route::post('/discipline', [\App\Http\Controllers\StudentAffairsController::class, 'discipline'])->name('school.student-affairs.discipline.store');
         Route::post('/pbd', [\App\Http\Controllers\StudentAffairsController::class, 'pbd'])->name('school.student-affairs.pbd.store');
+        Route::middleware('throttle:20,1')->post('/pbd/ai-suggest', [\App\Http\Controllers\StudentAffairsController::class, 'aiSuggestPbd'])->name('school.student-affairs.pbd.ai-suggest');
     });
     Route::middleware(['auth', 'school.member', \App\Http\Middleware\PreventSensitiveResponseCaching::class])->get('/rph/{lessonPlan}/print', [LessonPlanController::class, 'print'])->name('rph.print');
     Route::middleware(['auth', 'school.member:school_admin,principal,vice_principal', 'permission:reports.view'])->get('/reports', SchoolReportController::class)->name('school.reports');
