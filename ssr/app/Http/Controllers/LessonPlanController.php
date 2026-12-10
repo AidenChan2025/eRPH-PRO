@@ -165,6 +165,7 @@ class LessonPlanController extends Controller
         abort_unless($lessonPlan->school_id === $school->id && $lessonPlan->teacher_profile_id === $profile->id, 403);
         abort_if(in_array($lessonPlan->status, ['approved', 'archived'], true), 422, 'Approved and archived lesson plans are read-only.');
         $data = $request->validate([
+            'expected_version' => ['required', 'integer', 'min:1'],
             'lesson_date' => ['required', 'date'], 'teaching_mode' => ['nullable', 'in:solo,co_teaching'], 'week_no' => ['nullable', 'integer', 'min:1', 'max:53'], 'slot_id' => ['nullable', 'integer'], 'subject' => ['required_without:assignment_id', 'string', 'max:120'],
             'assignment_id' => ['nullable', 'integer'],
             'class_name' => ['required_without:assignment_id', 'string', 'max:120'], 'title' => ['required', 'string', 'max:240'],
@@ -186,6 +187,7 @@ class LessonPlanController extends Controller
             'multiple_intelligences' => ['nullable', 'string', 'max:2000'], 'notes' => ['nullable', 'string', 'max:5000'],
             'change_note' => ['nullable', 'string', 'max:500'],
         ]);
+        abort_if((int) $data['expected_version'] !== (int) $lessonPlan->current_version, 409, 'This lesson plan changed while you were editing it. Reload before saving.');
         $assignment = $this->assignmentForTeacher($data['assignment_id'] ?? null, $school, $profile);
         $slot = $this->slotForSchool($data['slot_id'] ?? null, $school);
         if (!$assignment && TeacherClassAssignment::query()->where('teacher_profile_id', $profile->id)->where('is_active', true)->exists()) {

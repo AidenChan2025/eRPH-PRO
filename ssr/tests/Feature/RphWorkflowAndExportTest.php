@@ -53,6 +53,7 @@ class RphWorkflowAndExportTest extends TestCase
         $this->seed();
         [$school, $teacher, $plan] = $this->planFixture('returned');
         $this->actingAs($teacher)->put("http://{$school->subdomain}.erphpro.com/rph/{$plan->id}", [
+            'expected_version' => 1,
             'lesson_date' => '2026-11-25', 'subject' => 'Bahasa Melayu', 'class_name' => '5 Bestari',
             'title' => 'Versi semakan', 'objectives' => 'Objektif baharu', 'change_note' => 'Pembetulan guru',
         ])->assertRedirect();
@@ -67,6 +68,7 @@ class RphWorkflowAndExportTest extends TestCase
         [$school, $teacher, $plan] = $this->planFixture('approved');
         $this->actingAs($teacher)->get("http://{$school->subdomain}.erphpro.com/rph/{$plan->id}/edit")->assertStatus(422);
         $this->actingAs($teacher)->put("http://{$school->subdomain}.erphpro.com/rph/{$plan->id}", [
+            'expected_version' => 1,
             'lesson_date' => '2026-11-25', 'subject' => 'Bahasa Melayu', 'class_name' => '5 Bestari', 'title' => 'Tidak boleh',
         ])->assertStatus(422);
         $this->actingAs($teacher)->post("http://{$school->subdomain}.erphpro.com/rph/{$plan->id}/submit")
@@ -104,7 +106,7 @@ class RphWorkflowAndExportTest extends TestCase
         [$school, $teacher, $plan] = $this->planFixture('archived');
         LessonPlanReview::create(['school_id' => $school->id, 'lesson_plan_id' => $plan->id, 'reviewer_id' => User::where('email', 'demo@erphpro.com')->value('id'), 'decision' => 'approved', 'comment' => 'INTERNAL REVIEW COMMENT']);
         $this->actingAs($teacher)->get("http://{$school->subdomain}.erphpro.com/rph/{$plan->id}/edit")->assertStatus(422);
-        $this->actingAs($teacher)->put("http://{$school->subdomain}.erphpro.com/rph/{$plan->id}", ['lesson_date' => '2026-11-25', 'subject' => 'BM', 'class_name' => '5 Bestari', 'title' => 'Nope'])->assertStatus(422);
+        $this->actingAs($teacher)->put("http://{$school->subdomain}.erphpro.com/rph/{$plan->id}", ['expected_version' => 1, 'lesson_date' => '2026-11-25', 'subject' => 'BM', 'class_name' => '5 Bestari', 'title' => 'Nope'])->assertStatus(422);
         $export = $this->actingAs($teacher)->get("http://{$school->subdomain}.erphpro.com/teacher/rph/export")->assertOk();
         $this->assertStringContainsString('archived', $export->streamedContent());
         $this->assertStringNotContainsString('INTERNAL REVIEW COMMENT', $export->streamedContent());

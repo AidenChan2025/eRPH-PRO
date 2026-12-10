@@ -1563,6 +1563,7 @@ class ExampleTest extends TestCase
             'title' => 'Invalid attendance', 'attendance_present' => 31, 'attendance_total' => 30,
         ])->assertSessionHasErrors('attendance_total');
         $this->actingAs($user)->put('http://demo.erphpro.com/rph/'.$plan->id, [
+            'expected_version' => 1,
             'lesson_date' => '2026-11-21', 'subject' => 'Bahasa Melayu', 'class_name' => '5 Bestari',
             'title' => 'Merged attendance bypass', 'attendance_present' => 31,
         ])->assertSessionHasErrors('attendance_total');
@@ -1575,10 +1576,12 @@ class ExampleTest extends TestCase
             'title' => 'Foreign slot', 'slot_id' => $foreignSlot->id,
         ])->assertStatus(422);
         $this->actingAs($user)->put('http://demo.erphpro.com/rph/'.$plan->id, [
+            'expected_version' => 1,
             'lesson_date' => '2026-11-21', 'subject' => 'Bahasa Melayu', 'class_name' => '5 Bestari',
             'title' => 'Foreign slot edit', 'slot_id' => $foreignSlot->id,
         ])->assertStatus(422);
         $this->actingAs($user)->put('http://demo.erphpro.com/rph/'.$plan->id, [
+            'expected_version' => 1,
             'lesson_date' => '2026-11-22', 'subject' => 'Bahasa Melayu', 'class_name' => '5 Bestari',
             'title' => 'Kata Adjektif dikemas kini', 'subtitle' => 'Mengenal ukuran', 'semester' => '2026 Semester 2', 'textbook_reference' => 'Buku teks BM Tahun 5, hlm. 43', 'content_standard' => 'Kata adjektif ukuran', 'learning_outcomes' => 'Murid dapat membina ayat.', 'activity_main' => 'Latihan individu.', 'activity_closing' => 'Semakan rakan.', 'attendance_present' => 29, 'attendance_total' => 30, 'topic' => 'Kata sifat lanjutan',
             'skills' => 'Membina ayat gramatis', 'standards' => 'SK 5.1 · SP 5.1.3 · TP 4',
@@ -1616,6 +1619,7 @@ class ExampleTest extends TestCase
         $plan = LessonPlan::where('teacher_profile_id', $profile->id)->latest('id')->firstOrFail();
         $this->actingAs($admin)->get('http://demo.erphpro.com/rph/'.$plan->id.'/edit')->assertOk()->assertSee('Class and subject assignment');
         $this->actingAs($admin)->put('http://demo.erphpro.com/rph/'.$plan->id, [
+            'expected_version' => 1,
             'lesson_date' => '2028-02-03', 'assignment_id' => $assignment->id, 'subject' => 'Forged subject', 'class_name' => 'Forged class',
             'title' => 'Updated assigned RPH',
         ])->assertRedirect();
@@ -1653,11 +1657,13 @@ class ExampleTest extends TestCase
                 'lesson_date' => '2028-02-05', 'assignment_id' => $invalidAssignmentId, 'title' => 'Invalid assignment RPH',
             ])->assertStatus(422);
             $this->actingAs($admin)->put('http://demo.erphpro.com/rph/'.$plan->id, [
+                'expected_version' => $plan->fresh()->current_version,
                 'lesson_date' => '2028-02-05', 'assignment_id' => $invalidAssignmentId, 'title' => 'Invalid assignment edit',
             ])->assertStatus(422);
         }
         $this->assertSame($versionCount, LessonPlanVersion::where('lesson_plan_id', $plan->id)->count());
         $this->actingAs($admin)->put('http://demo.erphpro.com/rph/'.$plan->id, [
+            'expected_version' => $plan->fresh()->current_version,
             'lesson_date' => '2028-02-04', 'subject' => 'Unauthorised', 'class_name' => 'Other class', 'title' => 'Invalid edit',
         ])->assertStatus(422);
         $this->actingAs($admin)->post('http://demo.erphpro.com/rph', [
@@ -1854,6 +1860,7 @@ class ExampleTest extends TestCase
         ]);
         $plan = \App\Models\LessonPlan::firstOrFail();
         $this->actingAs($user)->put("http://demo.erphpro.com/rph/{$plan->id}", [
+            'expected_version' => 1,
             'lesson_date' => '2026-11-20', 'subject' => 'BM', 'class_name' => '5U', 'title' => 'Karangan Baharu',
         ])->assertRedirect(route('rph.edit', $plan));
         $version = $plan->versions()->latest('version')->firstOrFail();

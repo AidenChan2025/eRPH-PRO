@@ -99,6 +99,7 @@ class FullE2eSimulationTest extends TestCase
         ])->assertRedirect();
         $this->assertSame('returned', $plan->fresh()->status);
         $this->withSession(['auth.host_binding' => 'cbc7075.erphpro.com'])->actingAs($teacher)->put($schoolHost.'/rph/'.$plan->id, [
+            'expected_version' => 1,
             'lesson_date' => '2026-12-10', 'subject' => 'Bahasa Melayu', 'class_name' => '5 Bestari',
             'title' => 'Kata Adjektif', 'objectives' => 'Murid mengenal pasti dan menggunakan kata adjektif.',
             'change_note' => 'Ditambah objektif yang boleh diukur.',
