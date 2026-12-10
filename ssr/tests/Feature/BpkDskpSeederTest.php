@@ -17,13 +17,13 @@ class BpkDskpSeederTest extends TestCase
         $types = CurriculumItem::withoutGlobalScopes()->distinct()->pluck('school_type')->sort()->values()->all();
         $this->assertSame(['Prasekolah','SJKC','SJKT','SK','SMK'], $types);
         $this->artisan('dskp:import')->assertSuccessful()->expectsOutputToContain('Imported');
-        $this->assertSame(278, CurriculumItem::withoutGlobalScopes()->count());
+        $this->assertSame(1089, CurriculumItem::withoutGlobalScopes()->count());
     }
     public function test_repeated_seed_and_import_are_strictly_idempotent(): void
     {
         $this->seed(BpkDskpSeeder::class); $count = CurriculumItem::withoutGlobalScopes()->count();
         $this->seed(BpkDskpSeeder::class); $this->artisan('dskp:import')->assertSuccessful();
-        $this->assertSame($count, CurriculumItem::withoutGlobalScopes()->count()); $this->assertSame(278, $count);
+        $this->assertSame($count, CurriculumItem::withoutGlobalScopes()->count()); $this->assertSame(1089, $count);
     }
     public function test_dskp_catalog_filters_imported_bpk_records(): void
     {
