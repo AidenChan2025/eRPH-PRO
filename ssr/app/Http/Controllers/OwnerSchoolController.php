@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\School;
 use App\Models\AcademicYear;
+use App\Models\SchoolSetting;
 use App\Models\User;
 use App\Notifications\SchoolInvitationNotification;
 use App\Services\AuditLogger;
@@ -252,6 +253,10 @@ class OwnerSchoolController extends Controller
         $academicYear = AcademicYear::firstOrCreate(
             ['school_id' => $school->id, 'year' => $year],
             ['name' => (string) $year, 'status' => 'draft']
+        );
+        SchoolSetting::firstOrCreate(
+            ['school_id' => $school->id],
+            ['academic_year' => $year, 'total_weeks' => 48, 'active_week' => 1, 'submission_weekday' => 'Friday']
         );
 
         if (! empty($data['pic_email'])) {

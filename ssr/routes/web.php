@@ -179,6 +179,7 @@ Route::middleware('school')->group(function () {
         Route::put('/admin/teachers/{teacherProfile}/transfer', [TeacherTransferController::class, 'transfer'])->name('school.teachers.transfer');
         Route::post('/admin/people', [SchoolAdminController::class, 'store'])->name('school.admin.people.store');
         Route::put('/admin/people/{user}', [SchoolAdminController::class, 'updateMember'])->name('school.admin.people.update');
+        Route::get('/admin/dashboard', SchoolAdminController::class)->name('school.admin.dashboard');
         Route::get('/admin/access', [SchoolAdminController::class, 'access'])->name('school.admin.access');
         Route::post('/admin/access', [SchoolAdminController::class, 'grantAccess'])->name('school.admin.access.grant');
         Route::get('/admin/settings', [SchoolSettingsController::class, 'edit'])->name('school.settings');
