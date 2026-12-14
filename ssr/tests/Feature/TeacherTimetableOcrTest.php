@@ -187,6 +187,63 @@ class TeacherTimetableOcrTest extends TestCase
             ->assertOk();
     }
 
+    public function test_zero_ai_csv_upload_and_plain_text_parser_work_deterministically(): void
+    {
+        $this->seed();
+        Storage::fake('local');
+        [$school, $teacher, $profile] = $this->teacherFixture();
+
+        $csv = "Day,Start,End,Subject,Class,Room\nIsnin,07:40,08:10,Bahasa Melayu,5 Bestari,5B\n星期三,09:10,09:40,华文,3M,3M\n";
+        $file = UploadedFile::fake()->createWithContent('jadual.csv', $csv);
+
+        $this->actingAs($teacher)
+            ->post("http://{$school->subdomain}.erphpro.com/timetable/upload", [
+                'timetable_image' => $file,
+            ])
+            ->assertRedirect();
+
+        $upload = TeacherTimetableUpload::where('teacher_profile_id', $profile->id)->firstOrFail();
+        $this->assertSame('csv_parser', $upload->ocr_provider);
+        $this->assertSame('completed', $upload->ocr_status);
+        $this->assertCount(2, $upload->extracted_entries);
+        $this->assertSame(1, $upload->extracted_entries[0]['day_of_week']);
+        $this->assertSame(3, $upload->extracted_entries[1]['day_of_week']);
+        $this->assertSame('华文', $upload->extracted_entries[1]['subject']);
+
+        // Also test zero-AI plain text parser (e.g. from local Tesseract or copied PDF text)
+        $service = app(\App\Services\TimetableOcrService::class);
+        $parsed = $service->parseEntriesFromPlainText(<<<'TXT'
+Isnin
+07:40 - 08:10 Bahasa Melayu (5 Bestari)
+10:10 - 10:30 REHAT
+星期四
+08:40 - 09:10 Matematik | 4 Arif
+TXT);
+
+        $this->assertCount(2, $parsed);
+        $this->assertSame(1, $parsed[0]['day_of_week']);
+        $this->assertSame('Bahasa Melayu', $parsed[0]['subject']);
+        $this->assertSame('5 Bestari', $parsed[0]['class_name']);
+        $this->assertSame(4, $parsed[1]['day_of_week']);
+        $this->assertSame('Matematik', $parsed[1]['subject']);
+        $this->assertSame('4 Arif', $parsed[1]['class_name']);
+    }
+
+    public function test_local_tesseract_provider_degrades_gracefully_when_binary_missing(): void
+    {
+        config([
+            'services.timetable_ocr.provider' => 'tesseract',
+            'services.timetable_ocr.tesseract_bin' => '/nonexistent/tesseract-bin',
+        ]);
+
+        $service = app(\App\Services\TimetableOcrService::class);
+        $result = $service->extract('fake-image-bytes', 'image/jpeg');
+
+        $this->assertSame('tesseract', $result['provider']);
+        $this->assertSame('manual_required', $result['status']);
+        $this->assertSame([], $result['entries']);
+    }
+
     private function teacherFixture(): array
     {
         $school = School::where('subdomain', 'demo')->firstOrFail();

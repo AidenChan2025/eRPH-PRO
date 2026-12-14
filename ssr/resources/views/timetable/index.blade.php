@@ -74,12 +74,12 @@
             <section class="panel">
                 <span class="eyebrow">Step 1 · Snap or Upload</span>
                 <h2 style="margin:4px 0 8px">Upload Timetable Photo</h2>
-                <p class="muted">Supports JPG, PNG, WebP (max 8 MB). On mobile, tap the input to open your camera directly.</p>
+                <p class="muted">Supports Photo (JPG, PNG, WebP) for offline/Vision OCR, or zero-AI CSV/TXT timetable files (max 8 MB). On mobile, tap to open your camera directly.</p>
                 <form method="post" action="{{ route('timetable.upload') }}" enctype="multipart/form-data" class="upload-box">
                     @csrf
-                    <label for="timetable_image" style="display:block;font-weight:700;margin-bottom:8px">Timetable Photo / Screenshot</label>
-                    <input id="timetable_image" type="file" name="timetable_image" accept="image/*" capture="environment" required style="display:block;margin-bottom:14px;width:100%">
-                    <button class="btn" type="submit">Upload, Archive &amp; Run OCR</button>
+                    <label for="timetable_image" style="display:block;font-weight:700;margin-bottom:8px">Timetable Photo / CSV / TXT</label>
+                    <input id="timetable_image" type="file" name="timetable_image" accept="image/*,.csv,.txt" capture="environment" required style="display:block;margin-bottom:14px;width:100%">
+                    <button class="btn" type="submit">Upload, Archive &amp; Extract</button>
                 </form>
             </section>
 

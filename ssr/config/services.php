@@ -50,10 +50,12 @@ return [
     ],
 
     'timetable_ocr' => [
-        'provider' => env('TIMETABLE_OCR_PROVIDER', 'gemini'),
+        'provider' => env('TIMETABLE_OCR_PROVIDER', 'tesseract'),
         'api_key' => env('TIMETABLE_OCR_API_KEY', env('GEMINI_API_KEY')),
         'base_url' => env('TIMETABLE_OCR_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
         'model' => env('TIMETABLE_OCR_MODEL', 'gemini-2.5-flash'),
+        'tesseract_bin' => env('TIMETABLE_OCR_TESSERACT_BIN', 'tesseract'),
+        'tesseract_lang' => env('TIMETABLE_OCR_TESSERACT_LANG', 'eng+msa+chi_sim'),
     ],
 
     'platform_mfa' => [

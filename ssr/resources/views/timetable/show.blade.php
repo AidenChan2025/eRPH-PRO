@@ -39,10 +39,17 @@
 
     <div class="split">
         <section class="panel">
-            <h2 style="margin:0 0 10px;font-size:16px">Archived Original Photo</h2>
-            <img class="preview-img" src="{{ route('timetable.image', $upload) }}" alt="Archived timetable photo">
+            <h2 style="margin:0 0 10px;font-size:16px">Archived Source File</h2>
+            @if(str_starts_with((string) $upload->mime_type, 'image/'))
+                <img class="preview-img" src="{{ route('timetable.image', $upload) }}" alt="Archived timetable photo">
+            @else
+                <div style="padding:18px;border:1px solid var(--line);border-radius:8px;background:#f8fafc">
+                    <strong>{{ $upload->original_filename }}</strong>
+                    <div style="color:var(--muted);font-size:12px;margin-top:4px">{{ $upload->mime_type }} · {{ number_format($upload->file_size) }} bytes</div>
+                </div>
+            @endif
             <p style="color:var(--muted);font-size:12px;margin-top:8px">
-                SHA-256: <code>{{ substr($upload->sha256, 0, 16) }}…</code> · OCR: <strong>{{ $upload->ocr_status }}</strong>
+                SHA-256: <code>{{ substr($upload->sha256, 0, 16) }}…</code> · Engine: <strong>{{ $upload->ocr_provider ?? 'manual' }}</strong> ({{ $upload->ocr_status }})
             </p>
         </section>
 

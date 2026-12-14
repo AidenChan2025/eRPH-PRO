@@ -52,7 +52,7 @@ class TeacherTimetableController extends Controller
         abort_unless($profile, 422, 'A teacher profile is required before uploading a timetable.');
 
         $request->validate([
-            'timetable_image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+            'timetable_image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,csv,txt', 'max:8192'],
         ]);
 
         $file = $request->file('timetable_image');
@@ -64,7 +64,19 @@ class TeacherTimetableController extends Controller
 
         Storage::disk('local')->put($storagePath, $binary);
 
-        $ocr = $ocrService->extract($binary, $mimeType);
+        if (in_array($ext, ['csv', 'txt'], true)) {
+            $entries = $ext === 'csv'
+                ? $ocrService->parseEntriesFromCsv($binary)
+                : $ocrService->parseEntriesFromPlainText($binary);
+            $ocr = [
+                'provider' => $ext === 'csv' ? 'csv_parser' : 'text_parser',
+                'status' => count($entries) > 0 ? 'completed' : 'manual_required',
+                'entries' => $entries,
+                'error' => count($entries) > 0 ? null : 'No structured rows detected in file. Please enter or edit rows manually.',
+            ];
+        } else {
+            $ocr = $ocrService->extract($binary, $mimeType);
+        }
 
         $upload = TeacherTimetableUpload::create([
             'school_id' => $school->id,
