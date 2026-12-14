@@ -49,6 +49,13 @@ return [
         'model' => env('DEEPSEEK_MODEL', 'deepseek-chat'),
     ],
 
+    'timetable_ocr' => [
+        'provider' => env('TIMETABLE_OCR_PROVIDER', 'gemini'),
+        'api_key' => env('TIMETABLE_OCR_API_KEY', env('GEMINI_API_KEY')),
+        'base_url' => env('TIMETABLE_OCR_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+        'model' => env('TIMETABLE_OCR_MODEL', 'gemini-2.5-flash'),
+    ],
+
     'platform_mfa' => [
         'required' => filter_var(
             env('PLATFORM_MFA_REQUIRED', false),

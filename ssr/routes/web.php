@@ -143,6 +143,14 @@ Route::middleware('school')->group(function () {
         Route::put('/profile', [TeacherProfileController::class, 'update'])->name('teacher.profile.update');
     });
     Route::middleware(['auth', 'school.member', 'permission:lesson_plans.create'])->group(function () {
+        Route::get('/rph/weekly', [\App\Http\Controllers\WeeklyLessonPlanController::class, 'index'])->name('rph.weekly');
+        Route::post('/rph/weekly/clone', [\App\Http\Controllers\WeeklyLessonPlanController::class, 'cloneWeek'])->name('rph.weekly.clone');
+        Route::post('/rph/weekly/generate-from-timetable', [\App\Http\Controllers\WeeklyLessonPlanController::class, 'generateFromTimetable'])->name('rph.weekly.generate');
+        Route::post('/rph/weekly/submit', [\App\Http\Controllers\WeeklyLessonPlanController::class, 'batchSubmit'])->name('rph.weekly.submit');
+        Route::get('/timetable', [\App\Http\Controllers\TeacherTimetableController::class, 'index'])->name('timetable.index');
+        Route::middleware('throttle:10,1')->post('/timetable/upload', [\App\Http\Controllers\TeacherTimetableController::class, 'upload'])->name('timetable.upload');
+        Route::get('/timetable/uploads/{upload}', [\App\Http\Controllers\TeacherTimetableController::class, 'show'])->name('timetable.show');
+        Route::post('/timetable/uploads/{upload}/apply', [\App\Http\Controllers\TeacherTimetableController::class, 'apply'])->name('timetable.apply');
         Route::get('/rph/create', [LessonPlanController::class, 'create'])->name('rph.create');
         Route::post('/rph', [LessonPlanController::class, 'store'])->name('rph.store');
         Route::post('/workspace/lesson-plans/ai-generate', [\App\Http\Controllers\LessonPlanAiController::class, 'generate'])->name('lesson-plans.ai-generate');
@@ -160,6 +168,8 @@ Route::middleware('school')->group(function () {
         Route::post('/pbd', [\App\Http\Controllers\StudentAffairsController::class, 'pbd'])->name('school.student-affairs.pbd.store');
         Route::middleware('throttle:20,1')->post('/pbd/ai-suggest', [\App\Http\Controllers\StudentAffairsController::class, 'aiSuggestPbd'])->name('school.student-affairs.pbd.ai-suggest');
     });
+    Route::middleware(['auth', 'school.member', \App\Http\Middleware\PreventSensitiveResponseCaching::class])->get('/timetable/uploads/{upload}/image', [\App\Http\Controllers\TeacherTimetableController::class, 'image'])->name('timetable.image');
+    Route::middleware(['auth', 'school.member', \App\Http\Middleware\PreventSensitiveResponseCaching::class])->get('/rph/weekly/print', [\App\Http\Controllers\WeeklyLessonPlanController::class, 'printWeek'])->name('rph.weekly.print');
     Route::middleware(['auth', 'school.member', \App\Http\Middleware\PreventSensitiveResponseCaching::class])->get('/rph/{lessonPlan}/print', [LessonPlanController::class, 'print'])->name('rph.print');
     Route::middleware(['auth', 'school.member:school_admin,principal,vice_principal', 'permission:reports.view'])->get('/reports', SchoolReportController::class)->name('school.reports');
     Route::middleware(['auth', 'school.member:school_admin,principal,vice_principal', 'permission:reports.view', \App\Http\Middleware\PreventSensitiveResponseCaching::class])->get('/reports/export', [SchoolReportController::class, 'export'])->name('school.reports.export');
