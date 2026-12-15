@@ -1,47 +1,348 @@
 @extends('public.layout')
 
-@section('title', 'eRPH Pro · School operations software')
+@section('title', 'eRPH Pro · Modern KPM RPH & School Operations Platform for Malaysia')
 
 @section('content')
 <style>
-    .home-hero{display:grid;grid-template-columns:minmax(0,.86fr) minmax(470px,1.14fr);gap:68px;align-items:center;padding:100px 0 82px}.home-hero h1{max-width:650px;margin:15px 0 20px;font-size:clamp(52px,6.7vw,94px);line-height:.94}.home-hero .lead{max-width:500px;font-size:18px}.hero-actions{margin-top:30px}.hero-actions .button{min-width:150px}.hero-proof{display:flex;flex-wrap:wrap;gap:18px;margin-top:34px;color:var(--muted);font-size:12px}.hero-proof span{display:flex;align-items:center;gap:7px}.hero-proof i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
-    .workspace-frame{position:relative;padding:12px;border:1px solid #d7dfe0;border-radius:25px;background:#e9eeeb;box-shadow:0 30px 70px #1b2a3517;transform:rotate(1.1deg)}.workspace-top{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-bottom:1px solid #e1e7e4;color:#708078;font-size:10px}.workspace-top strong{color:var(--ink);font-size:12px}.workspace-shell{display:grid;grid-template-columns:135px 1fr;min-height:420px;overflow:hidden;border:1px solid #dfe6e2;border-radius:15px;background:#fff}.workspace-side{padding:18px 12px;background:#f6f8f6;border-right:1px solid #e4e9e6}.workspace-side .mini-brand{display:flex;align-items:center;gap:7px;margin-bottom:28px;color:var(--ink);font-size:11px;font-weight:800}.mini-brand b{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--accent);color:#fff}.workspace-side nav{display:grid;gap:4px}.workspace-side nav span{padding:8px 9px;border-radius:7px;color:#7c8882;font-size:10px}.workspace-side nav span:first-child{background:#e9f0ec;color:var(--ink);font-weight:700}.workspace-main{padding:22px 22px 18px}.workspace-main-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:22px}.workspace-main-head h2{margin:0 0 4px;font-size:24px}.workspace-main-head p{margin:0;color:#87928c;font-size:10px}.scope-pill,.status-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border-radius:99px;background:#eef5f0;color:#4c735f;font-size:9px;font-weight:800;white-space:nowrap}.scope-pill i{width:5px;height:5px;border-radius:50%;background:#67a77b}.workspace-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:22px}.workspace-kpi{padding:11px;border:1px solid #e6ebe8;border-radius:9px}.workspace-kpi small{display:block;color:#929d97;font-size:9px}.workspace-kpi strong{display:block;margin-top:5px;font:800 20px/1 Manrope,sans-serif;letter-spacing:-.07em}.workspace-kpi em{font-style:normal;color:#5d9b70;font-size:9px}.workspace-table{border-top:1px solid #e4e9e6}.workspace-row{display:grid;grid-template-columns:1fr 90px 72px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #edf0ee;font-size:10px}.workspace-row strong{display:block;color:var(--ink);font-size:11px}.workspace-row small{display:block;color:#929d97;margin-top:2px}.workspace-row .status-pill{justify-self:start;padding:5px 7px;font-size:8px;background:#f8f1ea;color:#9b6842}.workspace-row:nth-child(3) .status-pill{background:#eaf3ec;color:#4c805e}.workspace-row time{color:#8b9690;font-size:9px}.workspace-footer{display:flex;justify-content:space-between;gap:10px;margin-top:16px;padding:11px;border-radius:8px;background:#f5f8f6;color:#738078;font-size:9px}.workspace-footer strong{color:var(--ink)}
-    .workspace-frame{max-width:100%;overflow:hidden;box-sizing:border-box}
-    .fact-band{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.fact-band article{padding:22px 20px 23px 0;border-right:1px solid var(--line)}.fact-band article+article{padding-left:20px}.fact-band article:last-child{border-right:0}.fact-band b{display:block;color:var(--accent-dark);font-size:10px;letter-spacing:.12em;text-transform:uppercase}.fact-band span{display:block;margin-top:5px;color:var(--ink);font-size:13px;font-weight:700}
-    .home-section{padding:110px 0}.section-intro{display:grid;grid-template-columns:.7fr 1.3fr;gap:55px;align-items:end;margin-bottom:42px}.section-intro h2{margin:12px 0 0;font-size:clamp(38px,5vw,67px)}.section-intro p{max-width:510px;margin:0;color:var(--muted);font-size:16px}.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.role-card{min-height:300px;padding:21px;border:1px solid var(--line);border-radius:18px;background:#fff}.role-card .role-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:72px;border-radius:11px;background:var(--soft);color:var(--accent-dark)}.role-icon svg{width:19px;height:19px}.role-card:nth-child(2) .role-icon{background:#e8eee8;color:#4e7b5e}.role-card:nth-child(3) .role-icon{background:#e8edf2;color:#516b80}.role-card h3{margin:0 0 7px;font-size:21px}.role-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}.workflow-section{padding:72px 0 100px;background:var(--navy);color:#fff;margin:0 -28px;padding-left:28px;padding-right:28px}.workflow-section .section-intro p,.workflow-section .eyebrow{color:#b7c5c8}.workflow-section .section-intro{margin-bottom:42px}.workflow{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #ffffff33}.workflow-step{position:relative;padding:22px 20px 12px 0;border-right:1px solid #ffffff33}.workflow-step+.workflow-step{padding-left:20px}.workflow-step:last-child{border-right:0}.workflow-step b{display:block;color:#f0927e;font-size:11px;letter-spacing:.1em}.workflow-step h3{margin:28px 0 8px;font-size:21px}.workflow-step p{margin:0;color:#b7c5c8;font-size:13px;line-height:1.5}.audit-board{display:grid;grid-template-columns:.78fr 1.22fr;gap:55px;align-items:start}.audit-board h2{margin:12px 0 13px;font-size:clamp(38px,5vw,66px)}.audit-board>div>p{max-width:430px;color:var(--muted)}.audit-log{padding:10px 18px;border-radius:18px;background:#202f39;color:#fff}.audit-log header{display:flex;justify-content:space-between;padding:8px 0 12px;color:#9eafb5;font-size:10px;border-bottom:1px solid #ffffff22}.audit-entry{display:grid;grid-template-columns:9px 1fr auto;gap:11px;align-items:center;padding:15px 0;border-bottom:1px solid #ffffff18;font-size:11px}.audit-entry:last-child{border-bottom:0}.audit-entry i{width:7px;height:7px;border-radius:50%;background:#ef8d78}.audit-entry strong{display:block;font-size:11px}.audit-entry small{display:block;margin-top:3px;color:#9eafb5;font-size:9px}.audit-entry time{color:#9eafb5;font-size:9px}.home-ending{padding:90px 0 38px;text-align:center}.home-ending h2{max-width:690px;margin:12px auto 0;font-size:clamp(40px,5.5vw,72px)}.home-ending p{max-width:450px;margin:14px auto 0;color:var(--muted)}
-    @keyframes rise-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}.home-hero h1,.home-hero .lead,.workspace-frame{animation:rise-in .6s ease-out both}.home-hero .lead{animation-delay:.05s}.workspace-frame{animation-delay:.1s}@media(prefers-reduced-motion:reduce){.home-hero h1,.home-hero .lead,.workspace-frame{animation:none}}
-    @media(max-width:900px){.home-hero{grid-template-columns:1fr;gap:45px;padding-top:72px}.home-hero h1{max-width:720px}.workspace-frame{max-width:730px;margin:auto}.section-intro,.audit-board{grid-template-columns:1fr;gap:20px}.workflow{grid-template-columns:repeat(2,1fr);gap:0}.workflow-step:nth-child(2){border-right:0}.workflow-step:nth-child(3){padding-left:0}.workflow-step:nth-child(-n+2){border-bottom:1px solid #ffffff33}.fact-band{grid-template-columns:repeat(2,1fr)}.fact-band article:nth-child(2){border-right:0}.fact-band article:nth-child(-n+2){border-bottom:1px solid var(--line)}}
-    @media(max-width:760px){.home-hero{padding:62px 0 58px}.home-hero .lead{font-size:16px}.hero-proof{gap:10px 16px}.workspace-shell{grid-template-columns:1fr;min-height:0}.workspace-side{display:none}.workspace-main{padding:16px}.workspace-main-head h2{font-size:20px}.workspace-row{grid-template-columns:1fr 78px}.workspace-row time{display:none}.workflow-section{margin:0 -16px;padding-left:16px;padding-right:16px}.role-grid{grid-template-columns:1fr}.role-card{min-height:240px}.role-card .role-icon{margin-bottom:43px}.home-section{padding:76px 0}.audit-board{gap:30px}.fact-band article{padding-right:12px}.fact-band article+article{padding-left:12px}}
+    .home-wrap{--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--surface:#ffffff;--soft:#f0fdfa;--brand:#0f766e;--brand-dark:#115e59;--navy:#0f172a}
+    .home-hero{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(460px,1.08fr);gap:52px;align-items:center;padding:72px 0 64px}
+    .home-hero::before{content:"";position:absolute;inset:-40px -60px 0;background:radial-gradient(circle at 18% 20%,rgba(15,118,110,.09),transparent 45%),radial-gradient(circle at 82% 15%,rgba(14,165,233,.08),transparent 42%);pointer-events:none;z-index:-1}
+    .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid #99f6e4;color:var(--brand-dark);font-size:12px;font-weight:700;letter-spacing:.02em}
+    .hero-badge i{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+    .home-hero h1{margin:16px 0 18px;font-size:clamp(40px,5.2vw,68px);line-height:1.03;letter-spacing:-.045em;color:var(--ink)}
+    .home-hero h1 span{color:var(--brand)}
+    .home-hero .lead{max-width:520px;margin:0;font-size:17px;line-height:1.65;color:var(--muted)}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+    .hero-actions .button{min-height:46px;padding:0 20px;border-radius:11px;font-weight:700}
+    .hero-proof{display:flex;flex-wrap:wrap;gap:14px 20px;margin-top:26px;color:var(--muted);font-size:12.5px;font-weight:600}
+    .hero-proof span{display:inline-flex;align-items:center;gap:7px}
+    .hero-proof i{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+
+    /* Interactive Workspace Preview */
+    .preview-card{border:1px solid #cbd5e1;border-radius:20px;background:#fff;box-shadow:0 28px 65px rgba(15,23,42,.12);overflow:hidden}
+    .preview-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#f8fafc;border-bottom:1px solid var(--line)}
+    .preview-dots{display:flex;gap:6px}
+    .preview-dots span{width:9px;height:9px;border-radius:50%;background:#cbd5e1}
+    .preview-url{padding:4px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--muted)}
+    .preview-tabs{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line)}
+    .preview-tab{border:1px solid transparent;background:transparent;color:var(--muted);padding:7px 12px;border-radius:8px;font:700 12px/1 inherit;cursor:pointer;transition:.15s}
+    .preview-tab.active{background:var(--soft);color:var(--brand-dark);border-color:#99f6e4}
+    .preview-pane{display:none;padding:18px}
+    .preview-pane.active{display:block}
+    .kpi-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+    .kpi-box{padding:12px;border:1px solid var(--line);border-radius:11px;background:#f8fafc}
+    .kpi-box small{display:block;color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+    .kpi-box strong{display:block;margin-top:4px;font-size:22px;letter-spacing:-.04em;color:var(--ink)}
+    .preview-list{display:grid;gap:8px}
+    .preview-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+    .preview-row strong{display:block;font-size:13px;color:var(--ink)}
+    .preview-row small{display:block;font-size:11px;color:var(--muted)}
+    .pill{display:inline-block;padding:4px 9px;border-radius:999px;font-size:10.5px;font-weight:700}
+    .pill.teal{background:#ccfbf1;color:#115e59}
+    .pill.amber{background:#fef3c7;color:#92400e}
+    .pill.blue{background:#dbeafe;color:#1d4ed8}
+
+    /* Trust / Metrics Band */
+    .metrics-band{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:24px 0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .metric-item{padding:10px 14px}
+    .metric-item b{display:block;color:var(--brand);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+    .metric-item strong{display:block;margin-top:4px;font-size:16px;color:var(--ink)}
+    .metric-item span{display:block;margin-top:3px;font-size:12.5px;color:var(--muted)}
+
+    /* Bento Grid */
+    .section{padding:76px 0}
+    .section-head{max-width:680px;margin-bottom:36px}
+    .section-head h2{margin:10px 0 10px;font-size:clamp(30px,4vw,46px);line-height:1.08;letter-spacing:-.04em;color:var(--ink)}
+    .section-head p{margin:0;color:var(--muted);font-size:16px;line-height:1.6}
+    .bento-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .bento-card{padding:24px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.035);transition:transform .18s,box-shadow .18s}
+    .bento-card:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(15,23,42,.07)}
+    .bento-tag{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--brand-dark);font-size:11px;font-weight:700;margin-bottom:14px}
+    .bento-card h3{margin:0 0 8px;font-size:19px;letter-spacing:-.02em;color:var(--ink)}
+    .bento-card p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+
+    /* Dark Workflow + Audit Section */
+    .dark-band{margin:12px -28px;padding:72px 28px;border-radius:24px;background:linear-gradient(155deg,#0f172a 0%,#132a2e 100%);color:#fff}
+    .dark-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:42px;align-items:start}
+    .dark-band h2{margin:10px 0 12px;font-size:clamp(28px,3.6vw,44px);line-height:1.1;letter-spacing:-.035em;color:#fff}
+    .dark-band .lead-dark{color:#cbd5e1;font-size:15px;line-height:1.65;margin:0 0 28px}
+    .steps-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .step-box{padding:18px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+    .step-box b{color:#5eead4;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+    .step-box h3{margin:8px 0 6px;font-size:17px;color:#fff}
+    .step-box p{margin:0;font-size:13px;color:#cbd5e1;line-height:1.55}
+    .audit-panel{padding:20px;border-radius:18px;background:rgba(15,23,42,.75);border:1px solid rgba(255,255,255,.14)}
+    .audit-panel header{display:flex;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.12);font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+    .audit-row{display:grid;grid-template-columns:8px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+    .audit-row:last-child{border-bottom:0}
+    .audit-row i{width:8px;height:8px;border-radius:50%;background:#2dd4bf}
+    .audit-row strong{display:block;font-size:12.5px;color:#fff}
+    .audit-row small{display:block;font-size:11px;color:#94a3b8;margin-top:2px}
+    .audit-row time{font-size:11px;color:#94a3b8}
+
+    /* Pricing / Deployment Tiers */
+    .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .price-card{padding:26px;border:1px solid var(--line);border-radius:18px;background:#fff;display:flex;flex-direction:column;justify-content:space-between}
+    .price-card.featured{border:2px solid var(--brand);box-shadow:0 20px 45px rgba(15,118,110,.12)}
+    .price-card h3{margin:6px 0;font-size:20px;color:var(--ink)}
+    .price-val{font-size:32px;font-weight:800;letter-spacing:-.04em;color:var(--ink);margin:10px 0 4px}
+    .price-val small{font-size:13px;font-weight:600;color:var(--muted)}
+    .price-list{list-style:none;padding:0;margin:18px 0 24px;display:grid;gap:9px;font-size:13.5px;color:var(--muted)}
+    .price-list li::before{content:"✓ ";color:var(--brand);font-weight:800}
+
+    /* Final CTA */
+    .cta-box{padding:52px 32px;border-radius:22px;background:var(--soft);border:1px solid #99f6e4;text-align:center;margin:20px 0 48px}
+    .cta-box h2{margin:8px auto 12px;max-width:640px;font-size:clamp(28px,4vw,44px);line-height:1.1;letter-spacing:-.04em;color:var(--ink)}
+    .cta-box p{margin:0 auto 24px;max-width:520px;color:var(--muted);font-size:15.5px}
+
+    @media(max-width:960px){
+        .home-hero,.dark-grid,.bento-grid,.pricing-grid{grid-template-columns:1fr}
+        .metrics-band{grid-template-columns:repeat(2,1fr)}
+        .dark-band{margin:12px -16px;padding:48px 18px;border-radius:16px}
+    }
+    @media(max-width:600px){
+        .metrics-band,.steps-grid,.kpi-strip{grid-template-columns:1fr}
+    }
 </style>
 
-<main>
+<main class="home-wrap">
     <section class="home-hero">
         <div>
-            <span class="eyebrow">School operations software · Malaysia</span>
-            <h1>School operations, in one clear workspace.</h1>
-            <p class="lead">Manage RPH plans, school access and review queues without losing the context around the work.</p>
-            <div class="actions hero-actions"><a class="button" href="{{ route('public.features') }}">See platform features <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h9M8 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="button secondary" href="https://support.erphpro.com/solutions">Open support centre</a></div>
-            <div class="hero-proof"><span><i></i>RPH workflow</span><span><i></i>School-scoped access</span><span><i></i>Human review</span></div>
+            <span class="hero-badge"><i></i>Built for Malaysian Schools · SK · SJKC · SJKT · SMK</span>
+            <h1>Write a full week of <span>KPM RPH</span> in minutes, not Sunday nights.</h1>
+            <p class="lead">eRPH Pro unifies Jadual Waktu OCR, official KP2027 &amp; KSSR DSKP standards, weekly RPH batch submission, and Principal approval packets inside your school's own secure subdomain.</p>
+            <div class="hero-actions">
+                <a class="button" href="mailto:hello@erphpro.com?subject=eRPH%20Pro%20School%20Pilot">Request School Subdomain</a>
+                <a class="button secondary" href="{{ route('public.features') }}">Explore All Features</a>
+            </div>
+            <div class="hero-proof">
+                <span><i></i>KP2027 Tahun 1 &amp; KSSR DSKP</span>
+                <span><i></i>Photo / CSV Timetable OCR</span>
+                <span><i></i>Google Workspace SSO</span>
+            </div>
         </div>
-        <div class="workspace-frame" aria-label="eRPH Pro workspace preview showing RPH work and review status">
-            <div class="workspace-top"><strong>eRPH Pro / School workspace</strong><span>5 Bestari · RPH work</span></div>
-            <div class="workspace-shell">
-                <aside class="workspace-side"><div class="mini-brand"><b>e</b> eRPH Pro</div><nav aria-label="Workspace preview"><span>Overview</span><span>Lesson plans</span><span>Review queue</span><span>School people</span></nav></aside>
-                <div class="workspace-main"><div class="workspace-main-head"><div><h2>RPH work</h2><p>Plan, submit and review in sequence.</p></div><span class="scope-pill"><i></i>School scope</span></div><div class="workspace-kpis"><div class="workspace-kpi"><small>In progress</small><strong>12</strong><em>this week</em></div><div class="workspace-kpi"><small>Awaiting review</small><strong>04</strong><em>next queue</em></div><div class="workspace-kpi"><small>Approved</small><strong>28</strong><em>this term</em></div></div><div class="workspace-table"><div class="workspace-row"><div><strong>Bahasa Melayu</strong><small>Kata Adjektif · Year 5</small></div><span class="status-pill">Draft</span><time>Today</time></div><div class="workspace-row"><div><strong>Science</strong><small>Matter · Year 5</small></div><span class="status-pill">Submitted</span><time>Yesterday</time></div><div class="workspace-row"><div><strong>Mathematics</strong><small>Fractions · Year 5</small></div><span class="status-pill">Approved</span><time>19 Nov</time></div></div><div class="workspace-footer"><span>Next review</span><strong>Science · Matter</strong></div></div>
+
+        <div class="preview-card" aria-label="Interactive eRPH Pro workspace preview">
+            <div class="preview-bar">
+                <div class="preview-dots"><span></span><span></span><span></span></div>
+                <div class="preview-url">cbc7075.erphpro.com</div>
+                <span class="pill teal">Live SSR</span>
+            </div>
+            <div class="preview-tabs" role="tablist">
+                <button class="preview-tab active" type="button" data-tab="weekly">Weekly RPH</button>
+                <button class="preview-tab" type="button" data-tab="ocr">Timetable OCR</button>
+                <button class="preview-tab" type="button" data-tab="review">Principal Review</button>
+            </div>
+
+            <div class="preview-pane active" data-pane="weekly">
+                <div class="kpi-strip">
+                    <div class="kpi-box"><small>Week 41 Plans</small><strong>18</strong></div>
+                    <div class="kpi-box"><small>Submitted</small><strong>15</strong></div>
+                    <div class="kpi-box"><small>Approved</small><strong>12</strong></div>
+                </div>
+                <div class="preview-list">
+                    <div class="preview-row">
+                        <div><strong>Bahasa Melayu · 5 Bestari</strong><small>Mon 07:40–08:40 · Kata Adjektif (DSKP 5.1.2)</small></div>
+                        <span class="pill teal">Approved</span>
+                    </div>
+                    <div class="preview-row">
+                        <div><strong>Matematik · 4 Arif</strong><small>Tue 09:10–10:10 · Pecahan &amp; Perpuluhan</small></div>
+                        <span class="pill blue">Submitted</span>
+                    </div>
+                    <div class="preview-row">
+                        <div><strong>Sains · 5 Bestari</strong><small>Wed 10:30–11:30 · Jirim &amp; Bahan (Auto-generated)</small></div>
+                        <span class="pill amber">Draft</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-pane" data-pane="ocr">
+                <div class="kpi-strip">
+                    <div class="kpi-box"><small>Source</small><strong>Photo / CSV</strong></div>
+                    <div class="kpi-box"><small>Extracted</small><strong>24 Slots</strong></div>
+                    <div class="kpi-box"><small>Archive</small><strong>SHA-256</strong></div>
+                </div>
+                <div class="preview-list">
+                    <div class="preview-row">
+                        <div><strong>Isnin · 07:40 – 08:10</strong><small>Bahasa Melayu · 5 Bestari · Bilik 5B</small></div>
+                        <span class="pill teal">Matched</span>
+                    </div>
+                    <div class="preview-row">
+                        <div><strong>Selasa · 08:40 – 09:40</strong><small>华文 · 3M · KP2027 Ready</small></div>
+                        <span class="pill teal">Matched</span>
+                    </div>
+                    <div class="preview-row">
+                        <div><strong>1-Click Action</strong><small>Generate entire week's RPH drafts from active timetable</small></div>
+                        <span class="pill blue">Zero-AI Ready</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-pane" data-pane="review">
+                <div class="kpi-strip">
+                    <div class="kpi-box"><small>On-Time Rate</small><strong>96%</strong></div>
+                    <div class="kpi-box"><small>Pending Queue</small><strong>4</strong></div>
+                    <div class="kpi-box"><small>Inspector Mode</small><strong>Scoped</strong></div>
+                </div>
+                <div class="preview-list">
+                    <div class="preview-row">
+                        <div><strong>Cikgu Aina · Week 41 Packet</strong><small>18 lessons · Ready for Guru Besar sign-off</small></div>
+                        <span class="pill teal">Print PDF</span>
+                    </div>
+                    <div class="preview-row">
+                        <div><strong>Cikgu Lim · Week 41 Packet</strong><small>Returned with feedback · Version 2 resubmitted</small></div>
+                        <span class="pill blue">Review</span>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <div class="fact-band"><article><b>01 / Plan</b><span>RPH workflow</span></article><article><b>02 / Protect</b><span>School boundaries</span></article><article><b>03 / Review</b><span>Visible decisions</span></article><article><b>04 / Support</b><span>Human follow-up</span></article></div>
+    <section class="metrics-band" aria-label="Platform highlights">
+        <div class="metric-item"><b>01 / Curriculum</b><strong>KP2027 &amp; KSSR Built-In</strong><span>Official BPK &amp; M43 DSKP standards searchable inside every RPH.</span></div>
+        <div class="metric-item"><b>02 / Timetable</b><strong>Snap Photo or Upload CSV</strong><span>Archive original Jadual Waktu &amp; auto-generate weekly RPH drafts.</span></div>
+        <div class="metric-item"><b>03 / Isolation</b><strong>Dedicated Subdomain</strong><span>Strict tenant isolation with Google Workspace SSO per school.</span></div>
+        <div class="metric-item"><b>04 / Compliance</b><strong>KPM Print &amp; Audit Trail</strong><span>Multi-page weekly approval packets with full immutable audit logs.</span></div>
+    </section>
 
-    <section class="home-section"><div class="section-intro"><div><span class="eyebrow">Built around the school day</span><h2>Every role sees the work that belongs to them.</h2></div><p>Teachers, school leaders and administrators share one operating picture while access stays scoped to the right school and role.</p></div><div class="role-grid"><article class="role-card"><span class="role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M5 17a2.5 2.5 0 0 0 2.5 2.5M8 8h6M8 11h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><h3>Teachers</h3><p>Draft and follow lesson plans with a clear status, a consistent place to work and less searching between tools.</p></article><article class="role-card"><span class="role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19.5V8.7L12 4l8 4.7v10.8M7 19.5v-5h10v5M3 19.5h18M9 11h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>School leaders</h3><p>See what is waiting for review, understand the decision trail and give feedback with the right context.</p></article><article class="role-card"><span class="role-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6.5h16M4 12h16M4 17.5h16M7 4v5M12 9.5v5M17 15v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><h3>Administrators</h3><p>Manage people, permissions and school settings without blurring one school’s data into another’s.</p></article></div></section>
+    <section class="section">
+        <div class="section-head">
+            <span class="eyebrow">Everything a Malaysian school needs</span>
+            <h2>Designed for real classroom speed and real administrative control.</h2>
+            <p>Stop chasing WhatsApp PDFs, broken Excel sheets, and scattered Google Docs. Every role works from one clean, server-rendered system.</p>
+        </div>
+        <div class="bento-grid">
+            <article class="bento-card">
+                <span class="bento-tag">Timetable OCR &amp; Archive</span>
+                <h3>Snap your Jadual Waktu once</h3>
+                <p>Upload a timetable photo or CSV. eRPH Pro archives the original file privately, extracts your weekly periods (offline Tesseract / CSV zero-AI or Vision AI), and populates your teaching schedule.</p>
+            </article>
+            <article class="bento-card">
+                <span class="bento-tag">Weekly RPH Planner</span>
+                <h3>1-click weekly generation &amp; batch submit</h3>
+                <p>Generate an entire week of draft RPHs from your timetable, or clone last week's plans with reflections automatically cleared. Submit the whole week for review in one click.</p>
+            </article>
+            <article class="bento-card">
+                <span class="bento-tag">KP2027 &amp; KSSR DSKP</span>
+                <h3>Official standards at your fingertips</h3>
+                <p>Search and attach Content Standards (SK), Learning Standards (SP), and KP2027 Tahun 1 curriculum items directly without flipping through 200-page PDFs.</p>
+            </article>
+            <article class="bento-card">
+                <span class="bento-tag">KPM Approval Packet</span>
+                <h3>Print-ready weekly sign-off</h3>
+                <p>Export a single-lesson KPM RPH or a complete weekly packet with cover summary table and Teacher + Guru Besar / Principal verification signature blocks.</p>
+            </article>
+            <article class="bento-card">
+                <span class="bento-tag">Multi-School Security</span>
+                <h3>Your school, your subdomain</h3>
+                <p>Every school operates on its own host-isolated subdomain with Google Workspace SSO, role-based permissions, and time-limited read-only inspector accounts.</p>
+            </article>
+            <article class="bento-card">
+                <span class="bento-tag">Beyond RPH</span>
+                <h3>Student Affairs, PBD &amp; Co-Teaching</h3>
+                <p>Track student attendance, discipline, PBD mastery levels, co-teaching splits, and teacher transfers across academic years without losing historical records.</p>
+            </article>
+        </div>
+    </section>
 
-    <section class="workflow-section"><div class="section-intro"><div><span class="eyebrow">The workflow stays visible</span><h2>From first draft to a recorded decision.</h2></div><p>Each stage has a place in the system, so the next action is easier to find and the final record is easier to trust.</p></div><div class="workflow"><article class="workflow-step"><b>01</b><h3>Draft</h3><p>Prepare the RPH plan in the school workspace.</p></article><article class="workflow-step"><b>02</b><h3>Submit</h3><p>Send the completed plan into the review queue.</p></article><article class="workflow-step"><b>03</b><h3>Review</h3><p>Authorised reviewers see the plan and its context.</p></article><article class="workflow-step"><b>04</b><h3>Decide</h3><p>Keep the outcome and next action attributable.</p></article></div></section>
+    <section class="dark-band">
+        <div class="dark-grid">
+            <div>
+                <span class="eyebrow" style="color:#5eead4">How it works</span>
+                <h2>From timetable photo to Principal sign-off in 4 steps.</h2>
+                <p class="lead-dark">Every action is versioned, tenant-scoped, and attributable—so teachers save hours every week and school leaders always have inspection-ready records.</p>
+                <div class="steps-grid">
+                    <div class="step-box"><b>Step 01</b><h3>Upload Timetable</h3><p>Snap a photo or upload CSV to archive and activate your weekly schedule.</p></div>
+                    <div class="step-box"><b>Step 02</b><h3>Generate Week</h3><p>Auto-create draft RPHs for every class slot or clone from last week.</p></div>
+                    <div class="step-box"><b>Step 03</b><h3>Batch Submit</h3><p>Attach DSKP standards, complete reflections, and submit the whole week at once.</p></div>
+                    <div class="step-box"><b>Step 04</b><h3>Approve &amp; Print</h3><p>Principals review on-time rates, approve or return, and print weekly KPM packets.</p></div>
+                </div>
+            </div>
+            <div class="audit-panel">
+                <header><span>Live Audit Trail</span><span>cbc7075.erphpro.com</span></header>
+                <div class="audit-row"><i></i><div><strong>timetable.applied</strong><small>Cikgu Lim · 24 weekly periods activated</small></div><time>08:12</time></div>
+                <div class="audit-row"><i></i><div><strong>lesson_plan.generated_from_timetable</strong><small>Week 41 · 18 draft RPHs created</small></div><time>08:14</time></div>
+                <div class="audit-row"><i></i><div><strong>lesson_plan.batch_submitted</strong><small>18 plans submitted on time before Friday deadline</small></div><time>14:30</time></div>
+                <div class="audit-row"><i></i><div><strong>lesson_plan.review_decided</strong><small>Approved by Guru Besar · Version 1 locked</small></div><time>16:05</time></div>
+                <div class="audit-row"><i></i><div><strong>inspector.access_granted</strong><small>PPD Officer · Read-only 48h scope</small></div><time>Yesterday</time></div>
+            </div>
+        </div>
+    </section>
 
-    <section class="home-section"><div class="audit-board"><div><span class="eyebrow">Operational confidence</span><h2>Important changes stay attributable.</h2><p>Access, review and support actions should leave a useful trail. eRPH Pro keeps the people and workflow around those changes in view.</p><div class="actions"><a class="button secondary" href="{{ route('public.about') }}">Read our principles</a></div></div><div class="audit-log"><header><span>Recent activity</span><span>School workspace</span></header><div class="audit-entry"><i></i><div><strong>lesson_plan.review_decided</strong><small>Mathematics · Approved by authorised reviewer</small></div><time>09:42</time></div><div class="audit-entry"><i></i><div><strong>auth.google_identity_linked</strong><small>School account · Identity verified</small></div><time>Yesterday</time></div><div class="audit-entry"><i></i><div><strong>school.member_updated</strong><small>5 Bestari · Role change recorded</small></div><time>19 Nov</time></div></div></div></section>
+    <section class="section">
+        <div class="section-head">
+            <span class="eyebrow">Simple school plans</span>
+            <h2>Start with a guided school pilot, scale across your whole staff.</h2>
+            <p>No per-teacher setup headaches. We provision your school subdomain and onboard your administrators directly.</p>
+        </div>
+        <div class="pricing-grid">
+            <div class="price-card">
+                <div>
+                    <span class="eyebrow">Pilot</span>
+                    <h3>School Trial</h3>
+                    <div class="price-val">Free <small>/ 30 days</small></div>
+                    <ul class="price-list">
+                        <li>Dedicated school subdomain</li>
+                        <li>Google Workspace SSO</li>
+                        <li>Weekly RPH &amp; Timetable OCR</li>
+                        <li>KP2027 &amp; KSSR DSKP Bank</li>
+                    </ul>
+                </div>
+                <a class="button secondary" href="mailto:hello@erphpro.com?subject=eRPH%20Pro%20School%20Trial">Start School Trial</a>
+            </div>
+            <div class="price-card featured">
+                <div>
+                    <span class="eyebrow">Most Popular</span>
+                    <h3>School Pro</h3>
+                    <div class="price-val">Whole School <small>/ annual</small></div>
+                    <ul class="price-list">
+                        <li>Unlimited teachers &amp; RPH archives</li>
+                        <li>Principal review queue &amp; KPM packets</li>
+                        <li>Student Affairs, PBD &amp; Co-teaching</li>
+                        <li>Temporary PPD / Inspector access</li>
+                        <li>Priority human support centre</li>
+                    </ul>
+                </div>
+                <a class="button" href="mailto:hello@erphpro.com?subject=eRPH%20Pro%20School%20Pro">Request School Quote</a>
+            </div>
+            <div class="price-card">
+                <div>
+                    <span class="eyebrow">Multi-School</span>
+                    <h3>PPD / Group</h3>
+                    <div class="price-val">Custom <small>/ network</small></div>
+                    <ul class="price-list">
+                        <li>Multi-school onboarding &amp; training</li>
+                        <li>Cross-school teacher transfer support</li>
+                        <li>Custom curriculum &amp; reporting</li>
+                        <li>Dedicated SLA &amp; rollout engineer</li>
+                    </ul>
+                </div>
+                <a class="button secondary" href="https://support.erphpro.com/solutions">Contact Support</a>
+            </div>
+        </div>
+    </section>
 
-    <section class="home-ending"><span class="eyebrow">See the product in context</span><h2>Make the next school task easier to find.</h2><p>Read how the workspace works, or open a support ticket when the answer needs a person.</p><div class="actions" style="justify-content:center"><a class="button" href="{{ route('public.features') }}">See platform features</a><a class="button secondary" href="https://support.erphpro.com/solutions">Open support centre</a></div></section>
+    <section class="cta-box">
+        <span class="eyebrow">Ready to modernize your school's RPH?</span>
+        <h2>Give your teachers back their weekends.</h2>
+        <p>Request your school's dedicated subdomain or visit our support centre to see onboarding guides and live answers.</p>
+        <div class="actions" style="justify-content:center">
+            <a class="button" href="mailto:hello@erphpro.com?subject=eRPH%20Pro%20access">Request School Access</a>
+            <a class="button secondary" href="https://support.erphpro.com/solutions">Open Support Centre</a>
+        </div>
+    </section>
 </main>
+
+<script>
+document.querySelectorAll('.preview-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.preview-tab').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        document.querySelectorAll('.preview-pane').forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-pane') === target); });
+    });
+});
+</script>
+
 @guest
 <aside id="login-invite" class="login-invite" hidden role="dialog" aria-modal="false" aria-labelledby="login-invite-title"><button type="button" class="login-invite-close" aria-label="Dismiss">×</button><span class="eyebrow">School workspace</span><h2 id="login-invite-title">Ready to continue your school work?</h2><p>Sign in with your authorised Google Workspace account.</p><a class="button" href="{{ route('owner.auth.google.redirect') }}">Continue with Google</a></aside>
 <style>.login-invite{position:fixed;right:22px;bottom:22px;z-index:20;width:min(360px,calc(100vw - 44px));padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 20px 55px #17203322}.login-invite[hidden]{display:none}.login-invite h2{margin:10px 0 6px;font-size:24px}.login-invite p{margin:0;color:var(--muted);font-size:14px}.login-invite .button{margin-top:18px;background:var(--accent);color:#fff}.login-invite-close{position:absolute;right:12px;top:8px;border:0;background:none;color:var(--muted);font-size:25px;cursor:pointer}</style>
