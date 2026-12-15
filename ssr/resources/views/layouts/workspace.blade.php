@@ -11,8 +11,12 @@
         html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;background:var(--canvas);color:var(--ink);font:14.5px/1.55 Inter,ui-sans-serif,system-ui,sans-serif}
         .ws-top{height:64px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-bottom:1px solid var(--line)}
         .ws-top-left{display:flex;align-items:center;gap:12px;min-width:0}
-        .ws-toggle{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-size:16px;flex-shrink:0}
-        .ws-toggle:hover{background:var(--soft);border-color:#99f6e4;color:var(--brand-dark)}
+        button.ws-toggle{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff !important;color:var(--ink) !important;cursor:pointer;font-size:16px;flex-shrink:0;padding:0}
+        button.ws-toggle:hover{background:var(--soft) !important;border-color:#99f6e4;color:var(--brand-dark) !important}
+        .ws-btn,button.ws-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border-radius:9px;border:1px solid transparent;background:var(--brand) !important;color:#fff !important;text-decoration:none;font:700 13px/1 inherit;cursor:pointer;white-space:nowrap}
+        .ws-btn:hover,button.ws-btn:hover{background:var(--brand-dark) !important;color:#fff !important}
+        .ws-btn.secondary,button.ws-btn.secondary{background:#fff !important;color:var(--ink) !important;border:1px solid #cbd5e1}
+        .ws-btn.secondary:hover,button.ws-btn.secondary:hover{background:#f1f5f9 !important;color:var(--ink) !important}
         .ws-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .ws-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--brand);color:#fff;flex-shrink:0}
         .ws-user{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;white-space:nowrap}

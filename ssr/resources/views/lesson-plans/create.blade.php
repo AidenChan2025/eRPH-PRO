@@ -6,13 +6,17 @@
 <style>
     .rph-week-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:16px}
     .day-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
-    .day-tab{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-align:left;transition:.15s;font:inherit}
-    .day-tab:hover{border-color:#99f6e4;background:var(--soft)}
-    .day-tab.active{border-color:var(--brand);background:var(--soft);box-shadow:0 4px 14px rgba(15,118,110,.12)}
-    .day-tab strong{display:block;font-size:13.5px;color:var(--ink)}
-    .day-tab small{display:flex;justify-content:space-between;margin-top:3px;font-size:11.5px;color:var(--muted)}
-    .day-badge{padding:1px 7px;border-radius:999px;background:#e2e8f0;color:#334155;font-weight:700;font-size:10.5px}
+    button.day-tab{padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#ffffff !important;color:#0f172a !important;cursor:pointer;text-align:left;transition:.15s;font:inherit;box-shadow:0 2px 6px rgba(15,23,42,.04)}
+    button.day-tab:hover{border-color:#0f766e;background:#f0fdfa !important;color:#0f172a !important}
+    button.day-tab.active{border-color:#0f766e;background:#0f766e !important;color:#ffffff !important;box-shadow:0 6px 16px rgba(15,118,110,.22)}
+    button.day-tab strong{display:block;font-size:13.5px;color:#0f172a}
+    button.day-tab.active strong{color:#ffffff}
+    button.day-tab small{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:11.5px;color:#64748b}
+    button.day-tab.active small{color:#ccfbf1}
+    .day-badge{padding:2px 8px;border-radius:999px;background:#e2e8f0;color:#334155;font-weight:700;font-size:10.5px}
+    button.day-tab.active .day-badge{background:rgba(255,255,255,.22);color:#ffffff}
     .day-badge.done{background:#ccfbf1;color:#115e59}
+    button.day-tab.active .day-badge.done{background:#ffffff;color:#0f766e}
 
     .day-pane{display:none;gap:14px;flex-direction:column}
     .day-pane.active{display:flex}
@@ -24,8 +28,9 @@
     .period-meta{font-size:13.5px;font-weight:700;color:var(--ink)}
     .period-sub{font-size:12px;color:var(--muted)}
     .period-head-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-    .lang-pill{padding:3px 8px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:var(--muted);font:700 11px/1 inherit;cursor:pointer}
-    .lang-pill.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+    button.lang-pill{padding:5px 10px;border-radius:7px;border:1px solid #cbd5e1;background:#ffffff !important;color:#334155 !important;font:700 11.5px/1 inherit;cursor:pointer}
+    button.lang-pill:hover{border-color:#0f766e;color:#0f766e !important}
+    button.lang-pill.active{background:#0f766e !important;color:#ffffff !important;border-color:#0f766e}
     .period-body{padding:18px}
     .period-card.is-collapsed .period-body{display:none}
     .period-card.is-collapsed .period-head{border-bottom:0}
@@ -38,8 +43,8 @@
     .rph-field textarea{min-height:76px;resize:vertical}
     .rph-field input:focus,.rph-field select:focus,.rph-field textarea:focus{outline:2px solid rgba(15,118,110,.2);border-color:var(--brand)}
     .pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-    .quick-pill{padding:4px 9px;border-radius:999px;border:1px solid #99f6e4;background:var(--soft);color:var(--brand-dark);font:600 11.5px/1.2 inherit;cursor:pointer}
-    .quick-pill:hover{background:#ccfbf1}
+    button.quick-pill{padding:5px 10px;border-radius:999px;border:1px solid #99f6e4;background:#f0fdfa !important;color:#115e59 !important;font:600 11.5px/1.2 inherit;cursor:pointer}
+    button.quick-pill:hover{background:#ccfbf1 !important}
     .card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
     .autosave-tag{font-size:11.5px;color:var(--muted);font-weight:600}
     @media(max-width:760px){.day-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.rph-grid{grid-template-columns:1fr}.rph-field.full{grid-column:auto}}
@@ -76,9 +81,27 @@
 
 <div class="rph-week-bar">
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <a class="ws-btn secondary" href="{{ route('rph.create', ['week_start' => $prevWeek->toDateString()]) }}">&larr; Prev Week</a>
-        <strong style="font-size:13.5px;padding:0 6px">Minggu {{ $weekStart->isoWeek() }} ({{ $weekStart->format('d M') }} – {{ $weekStart->copy()->addDays(4)->format('d M Y') }})</strong>
-        <a class="ws-btn secondary" href="{{ route('rph.create', ['week_start' => $nextWeek->toDateString()]) }}">Next Week &rarr;</a>
+        <a class="ws-btn secondary" href="{{ route('rph.create', ['week_start' => $prevWeek->toDateString()]) }}">&larr; Prev</a>
+        @php
+            $yearStartMonday = \Carbon\Carbon::create($weekStart->year, 1, 1)->startOfWeek(\Carbon\Carbon::MONDAY);
+            if ($yearStartMonday->year < $weekStart->year) {
+                $yearStartMonday->addWeek();
+            }
+            $currentWeekNo = $weekStart->isoWeek();
+        @endphp
+        <select aria-label="Select school week" onchange="window.location.href=this.value" style="min-height:38px;padding:0 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a;font:700 13px/1 inherit;cursor:pointer">
+            @for($w = 1; $w <= 52; $w++)
+                @php
+                    $wStart = $yearStartMonday->copy()->addWeeks($w - 1);
+                    $wEnd = $wStart->copy()->addDays(4);
+                    $isSelected = $wStart->toDateString() === $weekStart->toDateString() || $w === $currentWeekNo;
+                @endphp
+                <option value="{{ route('rph.create', ['week_start' => $wStart->toDateString()]) }}" @selected($isSelected)>
+                    Minggu {{ $w }} / 第 {{ $w }} 周 ({{ $wStart->format('d M') }} – {{ $wEnd->format('d M Y') }})
+                </option>
+            @endfor
+        </select>
+        <a class="ws-btn secondary" href="{{ route('rph.create', ['week_start' => $nextWeek->toDateString()]) }}">Next &rarr;</a>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
         <form method="post" action="{{ route('rph.weekly.clone') }}" style="margin:0">
