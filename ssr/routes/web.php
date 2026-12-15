@@ -208,5 +208,6 @@ Route::middleware('school')->group(function () {
     Route::post('/admin/rph/{lessonPlan}/archive', [LessonPlanReviewController::class, 'archive'])->name('rph.review.archive');
     });
     Route::middleware(['auth', 'school.member:school_admin,principal,vice_principal,inspector', 'permission:reports.view'])->get('/school-admin/inspector-view', SchoolInspectorController::class)->name('school.inspector-view');
+    Route::post('/demo/enter', [SchoolHomeController::class, 'demoEnter'])->name('school.demo.enter');
     Route::get('/', SchoolHomeController::class)->name('school.home');
 });

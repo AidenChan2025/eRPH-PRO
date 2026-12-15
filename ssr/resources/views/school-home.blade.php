@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root { color-scheme: light; --ink:#172033; --muted:#687386; --blue:#2563eb; --blue-dark:#1749b3; --line:#e5eaf2; --surface:#fff; --canvas:#f7f9fc; --orange:#f97316; }
+        :root { color-scheme: light; --ink:#0f172a; --muted:#475569; --blue:#0f766e; --blue-dark:#115e59; --line:#e2e8f0; --surface:#fff; --canvas:#f8fafc; --orange:#0ea5e9; }
         * { box-sizing:border-box; }
         html { background:var(--canvas); }
         body { margin:0; color:var(--ink); background:var(--canvas); font-family:"DM Sans",system-ui,sans-serif; font-size:16px; line-height:1.55; }
@@ -85,8 +85,16 @@
                 <h1>Make every school day easier to manage.</h1>
                 <p class="lead">A calm, structured workspace for lesson planning, teacher records and school-wide visibility — designed around the way your school already works.</p>
                 <div class="actions">
-                    <a class="button button-primary" href="{{ route('login') }}">Sign in with Google Workspace <span aria-hidden="true">↗</span></a>
-                    <a class="button button-secondary" href="#workspace">Explore workspace</a>
+                    @if($school->subdomain === 'demo' || $school->is_demo)
+                        <form method="post" action="{{ route('school.demo.enter') }}" style="display:inline">
+                            @csrf
+                            <button class="button button-primary" type="submit" style="border:0;cursor:pointer">Enter Interactive Demo Workspace <span aria-hidden="true">→</span></button>
+                        </form>
+                        <a class="button button-secondary" href="{{ route('login') }}">Google Workspace Sign In</a>
+                    @else
+                        <a class="button button-primary" href="{{ route('login') }}">Sign in with Google Workspace <span aria-hidden="true">↗</span></a>
+                        <a class="button button-secondary" href="#workspace">Explore workspace</a>
+                    @endif
                 </div>
             </div>
             <div class="preview" aria-label="Preview of the school dashboard">
