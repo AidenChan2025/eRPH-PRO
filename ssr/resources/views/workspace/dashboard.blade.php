@@ -54,7 +54,7 @@
 <div class="dash-grid">
     <section class="ws-panel" id="lesson-plans">
         <span class="ws-eyebrow">My Recent RPH</span>
-        <h2 style="margin:4px 0 8px;font-size:18px">Lesson Plans</h2>
+        <h2 style="margin:4px 0 8px;font-size:18px">Lesson plans</h2>
         @if($recentPlans->isEmpty())
             <p class="ws-muted">No lesson plans yet. Open Write Weekly RPH or upload your timetable to begin.</p>
         @else

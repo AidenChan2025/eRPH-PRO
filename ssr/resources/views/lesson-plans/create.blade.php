@@ -230,6 +230,17 @@
                         <input type="hidden" name="lesson_date" value="{{ $dStr }}">
                         <input type="hidden" name="week_no" value="{{ $weekStart->isoWeek() }}">
                         <div class="rph-grid">
+                            @if($assignments->isNotEmpty())
+                                <div class="rph-field full">
+                                    <label>Class &amp; Subject Assignment</label>
+                                    <select name="assignment_id">
+                                        <option value="">Choose your assignment</option>
+                                        @foreach($assignments as $asg)
+                                            <option value="{{ $asg->id }}">{{ $asg->subject }} · {{ $asg->schoolClass?->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            @endif
                             <div class="rph-field">
                                 <label data-i18n="subject">Subject</label>
                                 <input type="text" name="subject" value="{{ $card['subject'] }}" placeholder="e.g. Bahasa Melayu / English / 华文 / Matematik" required data-subject-input>
