@@ -1,59 +1,431 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>New RPH · {{ $school->name }}</title>
-<link rel="stylesheet" href="{{ asset('css/erph-design-system.css') }}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+@extends('layouts.workspace')
+
+@section('title', 'Write Weekly RPH · '.$school->name)
+
+@push('styles')
 <style>
-:root{--ink:#172033;--muted:#687386;--blue:#24527a;--line:#d8dee6;--canvas:#f3f5f7}*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:15px "DM Sans",sans-serif}.top{height:68px;padding:0 34px;display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;font-weight:800}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:5px;color:#fff;background:var(--blue)}.top a{color:var(--muted);text-decoration:none;font-size:13px}.main{width:min(1120px,94vw);margin-inline:auto;padding:34px 20px 64px}.eyebrow{color:var(--blue);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.heading h1{margin:8px 0;font:800 31px/1.15 Manrope,sans-serif}.heading p,.hint{color:var(--muted)}.notice{padding:12px 15px;margin:18px 0;border:1px solid var(--line);background:#fff;color:#16704b;font-size:13px}.card{margin-top:18px;border:1px solid #b8c1cc;background:#fff}.card h2{margin:0;padding:11px 16px;background:#e9eef3;border-bottom:1px solid #b8c1cc;font:800 16px Manrope,sans-serif}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}.group-title{grid-column:1/-1;margin:0;padding:9px 14px;background:#f5f7f9;border-block:1px solid var(--line);color:#334155;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}label{display:block;padding:11px 13px;border-bottom:1px solid var(--line);color:#435067;font-size:12px;font-weight:700}input,select,textarea{display:block;width:100%;margin-top:7px;padding:10px 11px;border:1px solid #cbd3dc;border-radius:3px;color:var(--ink);background:#fff;font:14px "DM Sans",sans-serif}textarea{min-height:88px;resize:vertical}label.full,.field-full{grid-column:1/-1}input:focus,select:focus,textarea:focus{outline:2px solid #24527a33;border-color:var(--blue)}.field-check{display:flex;align-items:center;gap:9px}.field-check input{display:inline-block;width:auto;margin:0}.ai-tools{grid-column:1/-1;padding:12px 13px;background:#f9fafb;border-bottom:1px solid var(--line)}.ai-tools .button{margin:0 8px 6px 0}.actions{display:flex;align-items:center;gap:15px;padding:16px}.button{border:0;border-radius:4px;min-height:42px;padding:0 16px;color:#fff;background:var(--blue);font-weight:700;cursor:pointer}.back{color:var(--muted);text-decoration:none;font-size:13px}@media(max-width:680px){.top{padding:0 18px}.main{padding:26px 12px}.grid{grid-template-columns:1fr}.group-title,label.full,.field-full{grid-column:auto}.actions{flex-wrap:wrap}}
+    .rph-week-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:16px}
+    .day-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+    .day-tab{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-align:left;transition:.15s;font:inherit}
+    .day-tab:hover{border-color:#99f6e4;background:var(--soft)}
+    .day-tab.active{border-color:var(--brand);background:var(--soft);box-shadow:0 4px 14px rgba(15,118,110,.12)}
+    .day-tab strong{display:block;font-size:13.5px;color:var(--ink)}
+    .day-tab small{display:flex;justify-content:space-between;margin-top:3px;font-size:11.5px;color:var(--muted)}
+    .day-badge{padding:1px 7px;border-radius:999px;background:#e2e8f0;color:#334155;font-weight:700;font-size:10.5px}
+    .day-badge.done{background:#ccfbf1;color:#115e59}
+
+    .day-pane{display:none;gap:14px;flex-direction:column}
+    .day-pane.active{display:flex}
+
+    .period-card{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 4px 16px rgba(15,23,42,.035)}
+    .period-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px;background:#f8fafc;border-bottom:1px solid var(--line);cursor:pointer}
+    .period-head-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .period-num{padding:3px 9px;border-radius:7px;background:var(--brand);color:#fff;font-size:11.5px;font-weight:800}
+    .period-meta{font-size:13.5px;font-weight:700;color:var(--ink)}
+    .period-sub{font-size:12px;color:var(--muted)}
+    .period-head-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .lang-pill{padding:3px 8px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:var(--muted);font:700 11px/1 inherit;cursor:pointer}
+    .lang-pill.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+    .period-body{padding:18px}
+    .period-card.is-collapsed .period-body{display:none}
+    .period-card.is-collapsed .period-head{border-bottom:0}
+
+    .rph-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .rph-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+    .rph-field.full{grid-column:1 / -1}
+    .rph-field label{font-size:12px;font-weight:700;color:#334155}
+    .rph-field input,.rph-field select,.rph-field textarea{width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font:13.5px/1.45 inherit;background:#fff;color:var(--ink)}
+    .rph-field textarea{min-height:76px;resize:vertical}
+    .rph-field input:focus,.rph-field select:focus,.rph-field textarea:focus{outline:2px solid rgba(15,118,110,.2);border-color:var(--brand)}
+    .pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+    .quick-pill{padding:4px 9px;border-radius:999px;border:1px solid #99f6e4;background:var(--soft);color:var(--brand-dark);font:600 11.5px/1.2 inherit;cursor:pointer}
+    .quick-pill:hover{background:#ccfbf1}
+    .card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+    .autosave-tag{font-size:11.5px;color:var(--muted);font-weight:600}
+    @media(max-width:760px){.day-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.rph-grid{grid-template-columns:1fr}.rph-field.full{grid-column:auto}}
 </style>
-</head>
-<body>
-@include('partials.demo-sandbox-banner')
-<header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span><span>eRPH Pro</span></div><a href="{{ route('workspace.dashboard') }}">Back to workspace</a></header>
-<main class="main"><div class="heading"><span class="eyebrow">{{ $school->subdomain }} / daily lesson plan</span><h1>Create your RPH</h1><p>Use this school’s timetable and preserve the familiar teaching record.</p></div>
-@if(session('status'))<div class="notice">{{ session('status') }}</div>@endif
-@if($errors->any())<div class="notice" style="background:#fff7ed;color:#9a4d0b">Please check the required fields and try again.</div>@endif
-<form method="post" action="{{ route('rph.store') }}">@csrf
-<section class="card"><h2>Maklumat RPH</h2><div class="grid">
-<h3 class="group-title">Hari, tarikh dan kelas</h3>
-<label>Tarikh<input id="lesson_date" type="date" name="lesson_date" value="{{ old('lesson_date', now()->format('Y-m-d')) }}" required></label><label>Hari<select id="lesson_day"><option value="">Pilih hari</option>@foreach(['Monday'=>'Isnin','Tuesday'=>'Selasa','Wednesday'=>'Rabu','Thursday'=>'Khamis','Friday'=>'Jumaat','Saturday'=>'Sabtu','Sunday'=>'Ahad'] as $day => $label)<option value="{{ $day }}">{{ $label }}</option>@endforeach</select></label><label>Minggu<input type="number" name="week_no" min="1" max="53" value="{{ old('week_no') }}"></label>
-@if($assignments->isNotEmpty())<label>Class and subject assignment<select name="assignment_id" required><option value="">Choose your assignment</option>@foreach($assignments as $assignment)<option value="{{ $assignment->id }}" @selected(old('assignment_id') == $assignment->id)>{{ $assignment->subject }} · {{ $assignment->schoolClass->name }} · {{ $assignment->academicYear->year }}</option>@endforeach</select><span class="hint">Your school administrator controls these assignments.</span></label>@else<label>Subject<input name="subject" value="{{ old('subject') }}" required></label>
-<label>Class / year<input name="class_name" value="{{ old('class_name') }}" required></label>@endif
-<label>Lesson title<input name="title" value="{{ old('title') }}" required></label><label>Subtitle<input name="subtitle" value="{{ old('subtitle') }}"></label><label>Curriculum code<select id="curriculum_item_id" name="curriculum_item_id"><option value="">Choose curriculum code (optional)</option>@foreach(\App\Models\CurriculumItem::query()->where('is_active', true)->where(fn($q) => $q->where('school_id', $school->id)->orWhereNull('school_id'))->orderBy('code')->get() as $item)<option value="{{ $item->id }}" data-topic="{{ $item->title }}" data-grade="{{ $item->grade_level ?? $item->year_level }}">{{ $item->code }} · {{ $item->subject }} · {{ $item->title }}</option>@endforeach</select></label><label><input type="checkbox" name="is_relief" value="1" @checked(old('is_relief'))> Hari Gantian / Relief Class</label><label>Relief reason<input name="relief_reason" value="{{ old('relief_reason') }}"></label>
-<label>Slot masa sekolah<select id="slot_id" name="slot_id"><option value="">Manual time / not selected</option>@foreach($slots as $slot)<option value="{{ $slot->id }}" data-day="{{ $slot->day_of_week }}" data-start="{{ substr($slot->starts_at,0,5) }}" data-end="{{ substr($slot->ends_at,0,5) }}">{{ $slot->day_of_week }} · {{ $slot->label ?: 'Lesson period' }} ({{ substr($slot->starts_at,0,5) }}–{{ substr($slot->ends_at,0,5) }})</option>@endforeach</select><span class="hint">Configured by your school administrator.</span></label>
-<label>Start time<input id="start_time" type="time" name="start_time" value="{{ old('start_time') }}"></label>
-<label>End time<input id="end_time" type="time" name="end_time" value="{{ old('end_time') }}"></label>
-<h3 class="group-title">Tema, kurikulum dan kandungan</h3><label>Civic value / Nilai Sivik<input name="civic_value" value="{{ old('civic_value') }}"></label>
-<label>Civic topic / Tajuk Sivik<input name="civic_topic" value="{{ old('civic_topic') }}"></label>
-<label>Topic / Tema<input name="topic" value="{{ old('topic') }}"></label>
-<label>Semester<input name="semester" value="{{ old('semester') }}"></label>
-<label>Textbook reference<input name="textbook_reference" value="{{ old('textbook_reference') }}"></label>
-<label>Skills / Kemahiran<textarea name="skills">{{ old('skills') }}</textarea></label>
-<label class="full">Standards / SK · SP · TP<textarea name="standards">{{ old('standards') }}</textarea></label>
-<label class="full">Content / standard description<textarea name="content_standard">{{ old('content_standard') }}</textarea></label>
-<label>Content 1<textarea name="content_1">{{ old('content_1') }}</textarea></label><label>Content 2<textarea name="content_2">{{ old('content_2') }}</textarea></label>
-</div></section>
-<section class="card"><h2>Pelaksanaan PdP dan pentaksiran</h2><div class="grid">
-<h3 class="group-title">Objektif dan kriteria kejayaan</h3><label class="full">Learning outcomes<textarea name="learning_outcomes">{{ old('learning_outcomes') }}</textarea></label><label class="full">Learning objectives<textarea name="objectives">{{ old('objectives') }}</textarea></label><div class="ai-tools"><button class="button" type="button" id="ai-generate">✨ AI Auto-Draft RPH</button><button class="button" type="button" id="ai-coteaching">✨ AI Co-Teaching Split</button><span id="ai-status" role="status" class="hint"></span></div><h3 class="group-title">Aktiviti pengajaran dan pembelajaran</h3>
-<label class="full">Activities / steps<textarea name="activities">{{ old('activities') }}</textarea></label><label>Activity / main<textarea name="activity_main">{{ old('activity_main') }}</textarea></label><label>Activity / closing<textarea name="activity_closing">{{ old('activity_closing') }}</textarea></label>
-<label>Assessment<textarea name="assessment">{{ old('assessment') }}</textarea></label><label>Reflection<textarea name="reflection">{{ old('reflection') }}</textarea></label>
-<label>Homework<textarea name="homework">{{ old('homework') }}</textarea></label><label>Materials / resources<textarea name="materials">{{ old('materials') }}</textarea></label>
-<label>EMK<textarea name="emk">{{ old('emk') }}</textarea></label><label>PAK21<textarea name="pak21">{{ old('pak21') }}</textarea></label>
-<label>Written assessment<textarea name="assessment_written">{{ old('assessment_written') }}</textarea></label><label>Oral assessment<textarea name="assessment_oral">{{ old('assessment_oral') }}</textarea></label>
-<label>Observation assessment<textarea name="assessment_observation">{{ old('assessment_observation') }}</textarea></label><label>Nilai-nilai murni<textarea name="moral_values">{{ old('moral_values') }}</textarea></label>
-<h3 class="group-title">Refleksi dan impak</h3><label>Student count<input type="number" name="student_count" min="0" value="{{ old('student_count') }}"></label><label>Present<input type="number" name="attendance_present" min="0" value="{{ old('attendance_present') }}"></label><label>Total enrolled<input type="number" name="attendance_total" min="0" value="{{ old('attendance_total') }}"></label><label>KBAT<input name="kbat" value="{{ old('kbat') }}"></label>
-<label>Pengayaan<textarea name="enrichment">{{ old('enrichment') }}</textarea></label><label>Pemulihan<textarea name="remedial">{{ old('remedial') }}</textarea></label>
-<label class="full">Intervention / reason not implemented<textarea name="intervention_reason">{{ old('intervention_reason') }}</textarea></label>
-<label>Multiple intelligences<textarea name="multiple_intelligences">{{ old('multiple_intelligences') }}</textarea></label><label>Notes<textarea name="notes">{{ old('notes') }}</textarea></label>
-</div><div class="actions"><button class="button" type="submit">Save draft</button><a class="back" href="{{ route('workspace.dashboard') }}">Cancel</a></div></section></form></main>
+@endpush
+
+@section('content')
+@php
+    $prevWeek = $weekStart->copy()->subWeek();
+    $nextWeek = $weekStart->copy()->addWeek();
+    $schoolType = strtoupper((string) ($school->school_type ?? 'SK'));
+    $days = [
+        1 => ['en' => 'Monday', 'ms' => 'Isnin', 'zh' => '星期一', 'date' => $weekStart->copy()],
+        2 => ['en' => 'Tuesday', 'ms' => 'Selasa', 'zh' => '星期二', 'date' => $weekStart->copy()->addDays(1)],
+        3 => ['en' => 'Wednesday', 'ms' => 'Rabu', 'zh' => '星期三', 'date' => $weekStart->copy()->addDays(2)],
+        4 => ['en' => 'Thursday', 'ms' => 'Khamis', 'zh' => '星期四', 'date' => $weekStart->copy()->addDays(3)],
+        5 => ['en' => 'Friday', 'ms' => 'Jumaat', 'zh' => '星期五', 'date' => $weekStart->copy()->addDays(4)],
+    ];
+    $plansByDate = $weekPlans->groupBy(fn ($p) => $p->lesson_date->toDateString());
+    $entriesByDay = $timetableEntries->groupBy('day_of_week');
+@endphp
+
+<div class="ws-heading">
+    <div>
+        <span class="ws-eyebrow">Week {{ $weekStart->isoWeek() }} · {{ $weekStart->format('d M Y') }} – {{ $weekEnd->format('d M Y') }}</span>
+        <h1>Weekly RPH Studio</h1>
+        <p class="ws-muted">Switch Mon–Fri tabs to write from Period 1 to the last period. Labels auto-adapt to BM, English, 中文, or தமிழ் based on subject &amp; school type ({{ $schoolType }}).</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="ws-btn secondary" href="{{ route('rph.weekly.print', ['week_start' => $weekStart->toDateString()]) }}" target="_blank" rel="noopener">Print Weekly PDF</a>
+        <a class="ws-btn secondary" href="{{ route('rph.weekly', ['week_start' => $weekStart->toDateString()]) }}">Weekly Overview</a>
+    </div>
+</div>
+
+<div class="rph-week-bar">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <a class="ws-btn secondary" href="{{ route('rph.create', ['week_start' => $prevWeek->toDateString()]) }}">&larr; Prev Week</a>
+        <strong style="font-size:13.5px;padding:0 6px">Minggu {{ $weekStart->isoWeek() }} ({{ $weekStart->format('d M') }} – {{ $weekStart->copy()->addDays(4)->format('d M Y') }})</strong>
+        <a class="ws-btn secondary" href="{{ route('rph.create', ['week_start' => $nextWeek->toDateString()]) }}">Next Week &rarr;</a>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <form method="post" action="{{ route('rph.weekly.clone') }}" style="margin:0">
+            @csrf
+            <input type="hidden" name="source_week_start" value="{{ $prevWeek->toDateString() }}">
+            <input type="hidden" name="target_week_start" value="{{ $weekStart->toDateString() }}">
+            <button class="ws-btn secondary" type="submit">Clone Previous Week</button>
+        </form>
+        <form method="post" action="{{ route('rph.weekly.submit') }}" style="margin:0">
+            @csrf
+            <input type="hidden" name="week_start" value="{{ $weekStart->toDateString() }}">
+            <button class="ws-btn" type="submit">Batch Submit Week</button>
+        </form>
+    </div>
+</div>
+
+<div class="day-tabs" role="tablist" aria-label="Monday to Friday tabs">
+    @foreach($days as $dayNum => $d)
+        @php
+            $dStr = $d['date']->toDateString();
+            $dayPlans = $plansByDate->get($dStr, collect());
+            $daySlots = $entriesByDay->get($dayNum, collect());
+            $totalCount = max($dayPlans->count(), $daySlots->count(), 1);
+            $doneCount = $dayPlans->count();
+        @endphp
+        <button type="button" class="day-tab {{ $dayNum === 1 ? 'active' : '' }}" data-day-tab="{{ $dayNum }}">
+            <strong>{{ $d['ms'] }} · {{ $d['zh'] }}</strong>
+            <small>
+                <span>{{ $d['date']->format('d M') }}</span>
+                <span class="day-badge {{ $doneCount >= $totalCount && $doneCount > 0 ? 'done' : '' }}" data-day-progress="{{ $dayNum }}">{{ $doneCount }}/{{ $totalCount }}</span>
+            </small>
+        </button>
+    @endforeach
+</div>
+
+@foreach($days as $dayNum => $d)
+    @php
+        $dStr = $d['date']->toDateString();
+        $dayPlans = $plansByDate->get($dStr, collect());
+        $daySlots = $entriesByDay->get($dayNum, collect());
+        $cards = collect();
+
+        foreach ($dayPlans as $p) {
+            $ver = $p->versions->firstWhere('version', $p->current_version) ?? $p->versions->sortByDesc('version')->first();
+            $c = is_array($ver?->content) ? $ver->content : [];
+            $cards->push([
+                'saved' => true,
+                'plan_id' => $p->id,
+                'status' => $p->status,
+                'subject' => $p->subject,
+                'class_name' => $p->class_name,
+                'start_time' => $c['start_time'] ?? '07:40',
+                'end_time' => $c['end_time'] ?? '08:40',
+                'title' => $c['title'] ?? '',
+                'content_standard' => $c['content_standard'] ?? '',
+                'standards' => $c['standards'] ?? '',
+                'objectives' => $c['objectives'] ?? '',
+                'activities' => $c['activities'] ?? '',
+                'assessment' => $c['assessment'] ?? '',
+                'reflection' => $c['reflection'] ?? '',
+                'emk' => $c['emk'] ?? '',
+                'pak21' => $c['pak21'] ?? '',
+            ]);
+        }
+
+        foreach ($daySlots as $slot) {
+            $already = $cards->first(fn ($x) => mb_strtolower($x['subject']) === mb_strtolower($slot->subject) && mb_strtolower($x['class_name']) === mb_strtolower($slot->class_name) && $x['start_time'] === $slot->start_time);
+            if (! $already) {
+                $cards->push([
+                    'saved' => false,
+                    'plan_id' => null,
+                    'status' => 'new',
+                    'subject' => $slot->subject,
+                    'class_name' => $slot->class_name,
+                    'start_time' => $slot->start_time,
+                    'end_time' => $slot->end_time,
+                    'title' => '',
+                    'content_standard' => '',
+                    'standards' => '',
+                    'objectives' => '',
+                    'activities' => '',
+                    'assessment' => '',
+                    'reflection' => '',
+                    'emk' => '',
+                    'pak21' => '',
+                ]);
+            }
+        }
+
+        if ($cards->isEmpty()) {
+            $cards->push([
+                'saved' => false, 'plan_id' => null, 'status' => 'new',
+                'subject' => '', 'class_name' => '', 'start_time' => '07:40', 'end_time' => '08:40',
+                'title' => '', 'content_standard' => '', 'standards' => '', 'objectives' => '',
+                'activities' => '', 'assessment' => '', 'reflection' => '', 'emk' => '', 'pak21' => '',
+            ]);
+        }
+
+        $cards = $cards->sortBy('start_time')->values();
+        $firstUnfinishedIdx = $cards->search(fn ($c) => ! $c['saved']);
+        if ($firstUnfinishedIdx === false) { $firstUnfinishedIdx = 0; }
+    @endphp
+
+    <section class="day-pane {{ $dayNum === 1 ? 'active' : '' }}" data-day-pane="{{ $dayNum }}" data-day-date="{{ $dStr }}">
+        @foreach($cards as $idx => $card)
+            @php $collapsed = $idx !== $firstUnfinishedIdx; @endphp
+            <article class="period-card {{ $collapsed ? 'is-collapsed' : '' }}" data-period-card data-day="{{ $dayNum }}" data-school-type="{{ $schoolType }}">
+                <div class="period-head" data-toggle-card>
+                    <div class="period-head-left">
+                        <span class="period-num">P{{ $idx + 1 }}</span>
+                        <span class="period-meta">{{ $card['start_time'] }}–{{ $card['end_time'] }} · {{ $card['subject'] ?: 'New Subject' }} · {{ $card['class_name'] ?: 'Class' }}</span>
+                        <span class="period-sub">{{ $card['saved'] ? 'Saved ('.ucfirst($card['status']).') ✓' : 'Draft / Unfilled' }}</span>
+                    </div>
+                    <div class="period-head-right" onclick="event.stopPropagation()">
+                        <button type="button" class="lang-pill" data-lang-btn="ms">BM</button>
+                        <button type="button" class="lang-pill" data-lang-btn="en">EN</button>
+                        <button type="button" class="lang-pill" data-lang-btn="zh">中文</button>
+                        <button type="button" class="lang-pill" data-lang-btn="ta">தமிழ்</button>
+                        <button type="button" class="ws-btn secondary" style="min-height:28px;padding:0 10px;font-size:11.5px" data-copy-parallel>Copy to Parallel Class</button>
+                    </div>
+                </div>
+
+                <div class="period-body">
+                    <form method="post" action="{{ route('rph.store') }}" class="rph-card-form">
+                        @csrf
+                        <input type="hidden" name="lesson_date" value="{{ $dStr }}">
+                        <input type="hidden" name="week_no" value="{{ $weekStart->isoWeek() }}">
+                        <div class="rph-grid">
+                            <div class="rph-field">
+                                <label data-i18n="subject">Subject</label>
+                                <input type="text" name="subject" value="{{ $card['subject'] }}" placeholder="e.g. Bahasa Melayu / English / 华文 / Matematik" required data-subject-input>
+                            </div>
+                            <div class="rph-field">
+                                <label data-i18n="class_name">Class / Year</label>
+                                <input type="text" name="class_name" value="{{ $card['class_name'] }}" placeholder="e.g. 5 Bestari / 4A" required>
+                            </div>
+                            <div class="rph-field">
+                                <label data-i18n="start_time">Start Time</label>
+                                <input type="time" name="start_time" value="{{ $card['start_time'] }}">
+                            </div>
+                            <div class="rph-field">
+                                <label data-i18n="end_time">End Time</label>
+                                <input type="time" name="end_time" value="{{ $card['end_time'] }}">
+                            </div>
+                            <div class="rph-field full">
+                                <label data-i18n="title">Lesson Title / Topic</label>
+                                <input type="text" name="title" value="{{ $card['title'] }}" placeholder="Topic / Tajuk / 课题" required>
+                            </div>
+                            <div class="rph-field">
+                                <label data-i18n="content_standard">Content Standard (SK)</label>
+                                <textarea name="content_standard">{{ $card['content_standard'] }}</textarea>
+                            </div>
+                            <div class="rph-field">
+                                <label data-i18n="standards">Learning Standard (SP)</label>
+                                <textarea name="standards">{{ $card['standards'] }}</textarea>
+                            </div>
+                            <div class="rph-field full">
+                                <label data-i18n="objectives">Learning Objectives</label>
+                                <textarea name="objectives">{{ $card['objectives'] }}</textarea>
+                            </div>
+                            <div class="rph-field full">
+                                <label data-i18n="activities">Teaching &amp; Learning Activities (PdPc)</label>
+                                <textarea name="activities">{{ $card['activities'] }}</textarea>
+                            </div>
+                            <div class="rph-field">
+                                <label data-i18n="assessment">Assessment / PBD</label>
+                                <input type="text" name="assessment" value="{{ $card['assessment'] }}">
+                            </div>
+                            <div class="rph-field">
+                                <label data-i18n="emk">EMK / PAK21</label>
+                                <input type="text" name="emk" value="{{ $card['emk'] }}">
+                            </div>
+                            <div class="rph-field full">
+                                <label data-i18n="reflection">Reflection / Impact</label>
+                                <textarea name="reflection" data-reflection-input>{{ $card['reflection'] }}</textarea>
+                                <div class="pill-row" data-reflection-pills></div>
+                            </div>
+                        </div>
+                        <div class="card-foot">
+                            <span class="autosave-tag" data-autosave-status>Auto-save ready (2s debounce)</span>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                                @if($card['plan_id'])
+                                    <a class="ws-btn secondary" href="{{ route('rph.print', $card['plan_id']) }}" target="_blank" rel="noopener">Print Single RPH</a>
+                                @endif
+                                <button class="ws-btn" type="submit" data-i18n="save_btn">Save Draft RPH</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </article>
+        @endforeach
+    </section>
+@endforeach
+@endsection
+
+@push('scripts')
 <script>
-const daySelect=document.getElementById('lesson_day');const dateInput=document.getElementById('lesson_date');const syncDay=()=>{if(dateInput.value){const day=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(`${dateInput.value}T12:00:00`).getDay()];daySelect.value=day;}};dateInput?.addEventListener('change',syncDay);syncDay();document.getElementById('slot_id')?.addEventListener('change',function(){const option=this.selectedOptions[0];if(option?.dataset.start){document.getElementById('start_time').value=option.dataset.start;document.getElementById('end_time').value=option.dataset.end;daySelect.value=option.dataset.day||daySelect.value;}});
-const aiField=(name,value)=>{const el=document.querySelector(`[name="${name}"]`);if(el&&value!==undefined)el.value=Array.isArray(value)?value.join('\n'):value};
-const aiPost=async(url,data)=>{const response=await fetch(url,{method:'POST',headers:{'X-CSRF-TOKEN':'{{ csrf_token() }}','Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify(data)});if(!response.ok)throw new Error('AI request failed. Check the fields and try again.');return response.json()};
-document.getElementById('ai-generate')?.addEventListener('click',async()=>{const status=document.getElementById('ai-status');status.textContent='Preparing draft…';try{const subject=document.querySelector('[name="subject"]')?.value||document.querySelector('[name="assignment_id"]')?.selectedOptions[0]?.text.split(' · ')[0]||'';const className=document.querySelector('[name="class_name"]')?.value||document.querySelector('[name="assignment_id"]')?.selectedOptions[0]?.text.split(' · ')[1]||'';const selected=document.getElementById('curriculum_item_id')?.selectedOptions[0];const j=await aiPost('{{ route('lesson-plans.ai-generate') }}',{school_type:'{{ $school->school_type ?? 'SK' }}',grade_level:selected?.dataset.grade||className||'Tahun 1',subject,curriculum_item_id:selected?.value||null,class_name:className,topic:selected?.dataset.topic||document.querySelector('[name="topic"]')?.value});const d=j.data;aiField('title',d.title);aiField('objectives',d.objektif);aiField('learning_outcomes',d.kriteria_kejayaan);aiField('activities',d.aktiviti);aiField('activity_main',d.aktiviti_utama);aiField('activity_closing',d.aktiviti_penutup);aiField('remedial',d.differentiation);aiField('assessment',d.pbd);aiField('standards',Object.entries(d.pbd_tp_mapping||{}).map(([tp,text])=>`${tp}: ${text}`).join('\n'));aiField('reflection',d.refleksi);aiField('materials',d.bbm);aiField('emk',d.emk);aiField('moral_values',d.nilai_murni);aiField('kbat',d.kbat);status.textContent=`Draft ready (${d.metadata?.source||d.source}). Review and edit before saving.`}catch(e){status.textContent=e.message}});
-document.getElementById('ai-coteaching')?.addEventListener('click',async()=>{const status=document.getElementById('ai-status');status.textContent='Preparing co-teaching roles…';try{const d=(await aiPost('{{ route('rph.ai-coteaching-split') }}',{topic:document.querySelector('[name="topic"]')?.value||document.querySelector('[name="title"]')?.value,subject:document.querySelector('[name="subject"]')?.value})).data;aiField('activities',`${d.model}\nLead: ${d.lead_tasks}\nSupport: ${d.support_tasks}\nShared: ${d.shared_activities.join('; ')}\nTransitions: ${d.transitions.join('; ')}`);status.textContent=`Role split ready (${d.source}). Review before saving.`}catch(e){status.textContent=e.message}});
+(function () {
+    const I18N = {
+        ms: {
+            subject: 'Mata Pelajaran', class_name: 'Kelas / Tahun', start_time: 'Masa Mula', end_time: 'Masa Tamat',
+            title: 'Tajuk / Tema', content_standard: 'Standard Kandungan (SK)', standards: 'Standard Pembelajaran (SP)',
+            objectives: 'Objektif Pembelajaran', activities: 'Aktiviti PdPc', assessment: 'Pentaksiran Bilik Darjah (PBD)',
+            emk: 'EMK / PAK21', reflection: 'Refleksi / Impak', save_btn: 'Simpan Draf RPH',
+            pills: [
+                '__/30 murid mencapai objektif PdPc. __ murid diberi bimbingan.',
+                'PdPc ditangguhkan kerana aktiviti sekolah / cuti umum.',
+                'Semua murid melibatkan diri secara aktif dalam aktiviti PAK21.'
+            ]
+        },
+        en: {
+            subject: 'Subject', class_name: 'Class / Year', start_time: 'Start Time', end_time: 'End Time',
+            title: 'Lesson Title / Topic', content_standard: 'Content Standard (CS)', standards: 'Learning Standard (LS)',
+            objectives: 'Learning Objectives', activities: 'Teaching & Learning Activities', assessment: 'Classroom Assessment (PBD)',
+            emk: 'CCE / PAK21', reflection: 'Reflection / Impact', save_btn: 'Save Draft RPH',
+            pills: [
+                '__/30 pupils achieved the learning objectives. __ pupils given guidance.',
+                'Lesson postponed due to school programme / public holiday.',
+                'Pupils participated actively in group activities.'
+            ]
+        },
+        zh: {
+            subject: '科目', class_name: '班级 / 年级', start_time: '开始时间', end_time: '结束时间',
+            title: '课题 / 单元', content_standard: '内容标准 (SK)', standards: '学习标准 (SP)',
+            objectives: '学习目标', activities: '教学活动 (PdPc)', assessment: '课堂评估 (PBD)',
+            emk: '跨课程元素 (EMK) / 21世纪教学', reflection: '教学反思', save_btn: '保存教案草稿',
+            pills: [
+                '__/30 位学生达标，__ 位学生进行课后辅导。',
+                '因学校活动/公共假期，本堂课顺延。',
+                '学生积极参与分组讨论与课堂互动。'
+            ]
+        },
+        ta: {
+            subject: 'பாடம்', class_name: 'வகுப்பு / ஆண்டு', start_time: 'தொடக்க நேரம்', end_time: 'முடிவு நேரம்',
+            title: 'தலைப்பு', content_standard: 'உள்ளடக்கத் தரம்', standards: 'கற்றல் தரம்',
+            objectives: 'கற்றல் நோக்கம்', activities: 'கற்றல் கற்பித்தல் நடவடிக்கைகள்', assessment: 'மதிப்பீடு (PBD)',
+            emk: 'விரவி வரும் கூறுகள் / PAK21', reflection: 'சிந்தனை மீட்சி', save_btn: 'வரைவைச் சேமி',
+            pills: [
+                '__/30 மாணவர்கள் கற்றல் நோக்கத்தை அடைந்தனர். __ மாணவர்களுக்கு வழிகாட்டல் வழங்கப்பட்டது.',
+                'பள்ளி நிகழ்வு காரணமாகப் பாடம் ஒத்திவைக்கப்பட்டது.'
+            ]
+        }
+    };
+
+    function inferLang(subject, schoolType) {
+        const s = (subject || '').toLowerCase();
+        if (/[\u4e00-\u9fff]|华文|中文|chinese|bc\b/.test(s)) return 'zh';
+        if (/[\u0b80-\u0bff]|tamil|bt\b/.test(s)) return 'ta';
+        if (/english|bi\b|dlp/.test(s)) return 'en';
+        if (/bahasa melayu|bm\b|sejarah/.test(s)) return 'ms';
+        if (schoolType === 'SJKC') return 'zh';
+        if (schoolType === 'SJKT') return 'ta';
+        return 'ms';
+    }
+
+    function applyLang(card, lang) {
+        const dict = I18N[lang] || I18N.ms;
+        card.setAttribute('data-active-lang', lang);
+        card.querySelectorAll('[data-lang-btn]').forEach(b => b.classList.toggle('active', b.getAttribute('data-lang-btn') === lang));
+        card.querySelectorAll('[data-i18n]').forEach(el => {
+            const k = el.getAttribute('data-i18n');
+            if (dict[k]) el.textContent = dict[k];
+        });
+        const pillBox = card.querySelector('[data-reflection-pills]');
+        const refl = card.querySelector('[data-reflection-input]');
+        if (pillBox && refl) {
+            pillBox.innerHTML = '';
+            dict.pills.forEach(text => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'quick-pill';
+                btn.textContent = '+ ' + text;
+                btn.addEventListener('click', () => {
+                    refl.value = refl.value ? refl.value + '\n' + text : text;
+                    refl.dispatchEvent(new Event('input', { bubbles: true }));
+                });
+                pillBox.appendChild(btn);
+            });
+        }
+    }
+
+    // Day tabs switching
+    document.querySelectorAll('[data-day-tab]').forEach(tab => {
+        tab.addEventListener('click', () => {
+            const day = tab.getAttribute('data-day-tab');
+            document.querySelectorAll('[data-day-tab]').forEach(t => t.classList.toggle('active', t === tab));
+            document.querySelectorAll('[data-day-pane]').forEach(p => p.classList.toggle('active', p.getAttribute('data-day-pane') === day));
+        });
+    });
+
+    function initCard(card) {
+        const schoolType = card.getAttribute('data-school-type') || 'SK';
+        const subjInput = card.querySelector('[data-subject-input]');
+        applyLang(card, inferLang(subjInput ? subjInput.value : '', schoolType));
+
+        if (subjInput) {
+            subjInput.addEventListener('input', () => {
+                applyLang(card, inferLang(subjInput.value, schoolType));
+            });
+        }
+
+        card.querySelectorAll('[data-lang-btn]').forEach(btn => {
+            btn.addEventListener('click', () => applyLang(card, btn.getAttribute('data-lang-btn')));
+        });
+
+        const head = card.querySelector('[data-toggle-card]');
+        if (head) {
+            head.addEventListener('click', () => card.classList.toggle('is-collapsed'));
+        }
+
+        // Copy to Parallel Class (inherits SK/SP/Objectives/Activities/Assessment, clears Reflection!)
+        const copyBtn = card.querySelector('[data-copy-parallel]');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+                const targetClass = prompt('Enter parallel class name (e.g. 5B / 4C):');
+                if (!targetClass || !targetClass.trim()) return;
+                const clone = card.cloneNode(true);
+                clone.classList.remove('is-collapsed');
+                const clsInput = clone.querySelector('input[name="class_name"]');
+                if (clsInput) clsInput.value = targetClass.trim();
+                const reflInput = clone.querySelector('textarea[name="reflection"]');
+                if (reflInput) reflInput.value = ''; // Always clear reflection for parallel class!
+                const meta = clone.querySelector('.period-meta');
+                if (meta) meta.textContent = 'Parallel · ' + (clone.querySelector('input[name="subject"]')?.value || 'Subject') + ' · ' + targetClass.trim();
+                const sub = clone.querySelector('.period-sub');
+                if (sub) sub.textContent = 'Copied (Reflection cleared)';
+                card.parentNode.insertBefore(clone, card.nextSibling);
+                initCard(clone);
+            });
+        }
+
+        // 2-second debounced auto-save draft to browser storage
+        let timer = null;
+        const statusEl = card.querySelector('[data-autosave-status]');
+        card.addEventListener('input', () => {
+            if (statusEl) statusEl.textContent = 'Editing...';
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                const fd = new FormData(card.querySelector('form'));
+                const key = 'erph_draft_' + (fd.get('lesson_date') || '') + '_' + (fd.get('subject') || '') + '_' + (fd.get('class_name') || '');
+                try { localStorage.setItem(key, JSON.stringify(Object.fromEntries(fd.entries()))); } catch {}
+                if (statusEl) statusEl.textContent = 'Draft auto-saved locally ✓';
+            }, 2000);
+        });
+    }
+
+    document.querySelectorAll('[data-period-card]').forEach(initCard);
+})();
 </script>
-</body></html>
+@endpush

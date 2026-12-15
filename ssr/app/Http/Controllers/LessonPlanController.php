@@ -20,10 +20,40 @@ class LessonPlanController extends Controller
         $school = $request->attributes->get('school');
         $profile = TeacherProfile::where('school_id', $school->id)->where('user_id', $request->user()->id)->first();
         $assignments = $profile ? TeacherClassAssignment::query()->with(['schoolClass', 'academicYear'])->where('teacher_profile_id', $profile->id)->where('is_active', true)->orderBy('subject')->get() : collect();
+        $weekStart = $request->query('week_start')
+            ? \Carbon\Carbon::parse((string) $request->query('week_start'))->startOfWeek(\Carbon\Carbon::MONDAY)
+            : now()->startOfWeek(\Carbon\Carbon::MONDAY);
+        $weekEnd = $weekStart->copy()->addDays(6);
+
+        $timetableEntries = $profile
+            ? \App\Models\TeacherTimetableEntry::query()
+                ->where('school_id', $school->id)
+                ->where('teacher_profile_id', $profile->id)
+                ->where('is_active', true)
+                ->orderBy('day_of_week')
+                ->orderBy('start_time')
+                ->get()
+            : collect();
+
+        $weekPlans = $profile
+            ? LessonPlan::query()
+                ->where('school_id', $school->id)
+                ->where('teacher_profile_id', $profile->id)
+                ->whereBetween('lesson_date', [$weekStart->toDateString(), $weekEnd->toDateString()])
+                ->with(['versions'])
+                ->orderBy('lesson_date')
+                ->orderBy('id')
+                ->get()
+            : collect();
+
         return view('lesson-plans.create', [
             'school' => $school,
             'assignments' => $assignments,
             'slots' => SchoolTimetableSlot::where('school_id', $school->id)->where('is_active', true)->orderBy('day_of_week')->orderBy('sort_order')->get(),
+            'weekStart' => $weekStart,
+            'weekEnd' => $weekEnd,
+            'timetableEntries' => $timetableEntries,
+            'weekPlans' => $weekPlans,
         ]);
     }
 
