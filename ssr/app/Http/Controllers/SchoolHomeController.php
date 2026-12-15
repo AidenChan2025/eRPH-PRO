@@ -27,12 +27,31 @@ class SchoolHomeController extends Controller
         $school = $request->attributes->get('school');
         abort_unless($demoSandbox->isDemoSchool($school), 404);
 
-        $demoUser = User::query()->where('email', 'demo@erphpro.com')->firstOrFail();
+        $role = in_array($request->input('role'), ['teacher', 'principal', 'school_admin'], true)
+            ? (string) $request->input('role')
+            : 'school_admin';
+
+        $accountMap = [
+            'school_admin' => ['email' => 'demo@erphpro.com', 'name' => 'Demo Administrator', 'position' => 'School Administrator / Guru ICT'],
+            'principal' => ['email' => 'demo-principal@erphpro.com', 'name' => 'Guru Besar (Demo)', 'position' => 'Guru Besar / Principal'],
+            'teacher' => ['email' => 'demo-teacher@erphpro.com', 'name' => 'Cikgu Aina (Demo)', 'position' => 'Guru Akademik'],
+        ];
+        $spec = $accountMap[$role];
+
+        $demoUser = User::query()->updateOrCreate(
+            ['email' => $spec['email']],
+            ['name' => $spec['name'], 'password' => bcrypt('demo-only-password')]
+        );
+        $school->members()->syncWithoutDetaching([$demoUser->id => ['role' => $role, 'status' => 'active']]);
+        \App\Models\TeacherProfile::withoutGlobalScopes()->updateOrCreate(
+            ['school_id' => $school->id, 'user_id' => $demoUser->id],
+            ['position' => $spec['position'], 'employment_status' => 'active']
+        );
 
         Auth::login($demoUser);
         $request->session()->regenerate();
-        $request->session()->put('auth_bound_host', strtolower($request->getHost()));
+        $request->session()->put('auth.host_binding', strtolower($request->getHost()));
 
-        return redirect()->route('workspace.dashboard')->with('status', 'Signed in to the interactive Demo School workspace.');
+        return redirect()->route('workspace.dashboard')->with('status', "Signed in to Demo School as {$spec['name']} ({$role}).");
     }
 }

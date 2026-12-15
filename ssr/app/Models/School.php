@@ -8,9 +8,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class School extends Model
 {
-    protected $fillable = ['name', 'slug', 'subdomain', 'workspace_domain', 'idempotency_key', 'is_active', 'is_demo', 'archived_at', 'school_code', 'school_type', 'state', 'ppd', 'pic_name', 'pic_role', 'pic_email', 'pic_phone'];
+    protected $fillable = [
+        'name', 'slug', 'subdomain', 'workspace_domain', 'idempotency_key', 'is_active', 'is_demo', 'archived_at',
+        'school_code', 'school_type', 'state', 'ppd', 'ppd_state', 'pic_name', 'pic_role', 'pic_email', 'pic_phone',
+        'motto', 'vision', 'mission', 'principal_name', 'welcome_message', 'school_hours', 'theme_color', 'onboarding_completed_at',
+    ];
 
-    protected $casts = ['is_active' => 'boolean', 'is_demo' => 'boolean', 'archived_at' => 'datetime'];
+    protected $casts = [
+        'is_active' => 'boolean',
+        'is_demo' => 'boolean',
+        'archived_at' => 'datetime',
+        'onboarding_completed_at' => 'datetime',
+    ];
 
     public function members(): BelongsToMany
     {

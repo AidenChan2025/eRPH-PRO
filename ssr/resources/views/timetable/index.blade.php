@@ -40,6 +40,7 @@
     </style>
 </head>
 <body>
+@include('partials.demo-sandbox-banner')
 <header class="top">
     <div class="brand"><span class="mark" aria-hidden="true">e</span><span>My Timetable (OCR)</span></div>
     <div class="user">{{ auth()->user()->name }} · {{ $school->name }}</div>

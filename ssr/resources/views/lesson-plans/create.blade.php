@@ -11,6 +11,7 @@
 </style>
 </head>
 <body>
+@include('partials.demo-sandbox-banner')
 <header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span><span>eRPH Pro</span></div><a href="{{ route('workspace.dashboard') }}">Back to workspace</a></header>
 <main class="main"><div class="heading"><span class="eyebrow">{{ $school->subdomain }} / daily lesson plan</span><h1>Create your RPH</h1><p>Use this school’s timetable and preserve the familiar teaching record.</p></div>
 @if(session('status'))<div class="notice">{{ session('status') }}</div>@endif

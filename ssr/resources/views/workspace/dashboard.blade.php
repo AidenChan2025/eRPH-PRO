@@ -1,1 +1,166 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teacher workspace · {{ $school->name }}</title><link rel="stylesheet" href="{{ asset('css/erph-design-system.css') }}"><style>:root{--ink:#172033;--muted:#667085;--line:#e5eaf2;--canvas:#f5f7fb;--brand:#0f766e;--soft:#e7f7f3;--amber:#a16207}*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,sans-serif}.top{height:76px;padding:0 clamp(20px,4vw,56px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:18px}.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff}.user{color:var(--muted);font-size:13px}.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 76px)}aside{padding:26px 16px;background:#fff;border-right:1px solid var(--line)}.nav{display:block;padding:11px 13px;margin:4px 0;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:650}.nav.active,.nav:hover{color:var(--brand-dark);background:var(--soft)}.logout{margin-top:28px;padding:0 13px;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer}.main{width:min(100% - 48px,1560px);margin:auto;padding:clamp(28px,4vw,56px) 0 72px}.heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:28px}.eyebrow{color:var(--brand);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.heading h1{margin:6px 0 8px;font-size:clamp(30px,4vw,46px);letter-spacing:-.055em}.heading p,.muted,.empty{color:var(--muted)}.button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:9px;background:var(--brand);color:#fff;text-decoration:none;font-weight:750}.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:18px}.stat,.panel{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 12px 32px rgba(15,23,42,.055)}.stat{padding:20px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;margin-top:8px;font-size:30px;letter-spacing:-.06em}.stat.orange{border-top:3px solid var(--amber)}.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.panel{padding:24px}.panel h2{margin:4px 0 8px;font-size:20px;letter-spacing:-.04em}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.status{font-weight:750}.status.draft{color:var(--amber)}.status.submitted{color:#2563eb}.status.returned{color:#c2410c}.status.approved{color:#16845a}.profile{display:flex;align-items:center;gap:14px;margin:22px 0}.avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--brand);background:var(--soft);font-weight:800}.profile strong{display:block}.profile span{color:var(--muted);font-size:12px}@media(max-width:950px){.stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:800px){.layout{display:block}aside{display:flex;gap:4px;overflow:auto;padding:10px}.nav{white-space:nowrap}.main{width:min(100% - 32px,1560px)}.heading{align-items:flex-start;flex-direction:column}.stats,.grid{grid-template-columns:1fr}.button{margin-top:8px}.top{padding:0 18px}.user{display:none}}</style></head><body><header class="top"><div class="brand"><span class="mark" aria-hidden="true">e</span><span>Teacher workspace</span></div><div class="user">{{ auth()->user()->name }} · {{ $school->name }}</div></header><div class="layout"><aside><a class="nav active" href="{{ route('workspace.dashboard') }}">Overview</a><a class="nav" href="{{ route('workspace.maklumat-am') }}">Maklumat Am</a><a class="nav" href="{{ route('teacher.profile.edit') }}">Teacher record</a><a class="nav" href="{{ route('account.identities') }}">Google accounts</a><a class="nav" href="{{ route('rph.weekly') }}">Weekly RPH</a><a class="nav" href="{{ route('timetable.index') }}">My Timetable (OCR)</a><a class="nav" href="#lesson-plans">Lesson plans</a><form method="post" action="{{ route('logout') }}" class="logout">@csrf<button class="logout" type="submit">Sign out</button></form></aside><main class="main"><div class="heading"><div><span class="eyebrow">{{ $school->subdomain }} workspace</span><h1>Good to see you, {{ Str::of(auth()->user()->name)->before(' ') }}.</h1><p>Your teaching workspace, kept clear and ready for the week.</p></div><a class="button" href="{{ route('rph.create') }}">New RPH</a></div><section class="stats"><div class="stat"><span>All plans</span><strong>{{ $lessonPlanCount }}</strong></div><div class="stat orange"><span>Drafts</span><strong>{{ $statusCounts['draft'] }}</strong></div><div class="stat"><span>Submitted</span><strong>{{ $statusCounts['submitted'] }}</strong></div><div class="stat"><span>Returned</span><strong>{{ $statusCounts['returned'] }}</strong></div><div class="stat"><span>Approved</span><strong>{{ $statusCounts['approved'] }}</strong></div></section><div class="grid"><section class="panel" id="lesson-plans"><span class="eyebrow">Weekly RPH status</span><h2>My lesson plans</h2><p class="muted">See the current state of every plan without opening separate files.</p>@if($recentPlans->isEmpty())<p class="empty">No lesson plans yet. Create your first plan to begin.</p>@else<table><thead><tr><th>Date</th><th>Subject / class</th><th>Status</th></tr></thead><tbody>@foreach($recentPlans as $plan)<tr><td>{{ $plan->lesson_date->format('d M Y') }}</td><td>{{ $plan->subject }}<br><span class="empty">{{ $plan->class_name }}</span></td><td class="status {{ $plan->status }}">{{ ucfirst($plan->status) }}</td></tr>@endforeach</tbody></table>@endif</section><section class="panel"><span class="eyebrow">Quick actions</span><h2>Keep the week moving</h2><p class="muted">Open the references and publishing tools you use most.</p><p><a class="button" href="{{ route('rph.create') }}">New RPH</a></p><p><a href="{{ route('rph.weekly') }}">Weekly RPH Planner</a></p><p><a href="{{ route('timetable.index') }}">Timetable Photo OCR</a></p><p><a href="{{ route('rph.weekly.print') }}">Weekly Print Packet</a></p><p><a href="{{ route('dskp.index') }}">KP2027 Tahun 1</a></p><p><a href="{{ route('dskp.index') }}">DSKP Bank</a></p><p><a href="{{ route('teacher.rph.export') }}">Print / Export</a></p><div class="profile"><div class="avatar">{{ Str::substr(auth()->user()->name, 0, 1) }}</div><div><strong>{{ auth()->user()->name }}</strong><span>{{ $profile?->position ?? 'Teacher profile pending' }}</span></div></div></section></div></main></div></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Workspace · {{ $school->name }}</title>
+    <link rel="stylesheet" href="{{ asset('css/erph-design-system.css') }}">
+    <style>
+        :root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--canvas:#f8fafc;--brand:#0f766e;--brand-dark:#115e59;--soft:#f0fdfa;--amber:#a16207}
+        *{box-sizing:border-box}
+        body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,sans-serif}
+        .top{height:72px;padding:0 clamp(18px,4vw,48px);display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line)}
+        .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17px}
+        .mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff}
+        .user{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+        .role-pill{padding:3px 10px;border-radius:999px;background:var(--soft);border:1px solid #99f6e4;color:var(--brand-dark);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+        .layout{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 72px)}
+        aside{padding:22px 14px;background:#fff;border-right:1px solid var(--line)}
+        .nav-group{margin:16px 10px 6px;color:#94a3b8;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+        .nav{display:block;padding:10px 12px;margin:3px 0;border-radius:9px;color:var(--muted);text-decoration:none;font-weight:650;font-size:14px}
+        .nav.active,.nav:hover{color:var(--brand-dark);background:var(--soft)}
+        .logout{margin-top:24px;padding:8px 12px;border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;font-weight:600}
+        .main{width:min(100% - 44px,1520px);margin:auto;padding:clamp(24px,3.5vw,44px) 0 64px}
+        .heading{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+        .eyebrow{color:var(--brand);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+        .heading h1{margin:6px 0 6px;font-size:clamp(26px,3.4vw,40px);letter-spacing:-.045em}
+        .muted,.empty{color:var(--muted)}
+        .button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:9px;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+        .button.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+        .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+        .stat,.panel{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.04)}
+        .stat{padding:18px}
+        .stat span{color:var(--muted);font-size:12px;font-weight:600}
+        .stat strong{display:block;margin-top:6px;font-size:28px;letter-spacing:-.05em}
+        .stat.highlight{border-top:3px solid var(--brand)}
+        .stat.orange{border-top:3px solid var(--amber)}
+        .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+        .panel{padding:22px}
+        .panel h2{margin:4px 0 8px;font-size:19px;letter-spacing:-.03em}
+        table{width:100%;border-collapse:collapse;margin-top:14px}
+        th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);font-size:13px}
+        th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+        .status{font-weight:750}
+        .status.draft{color:var(--amber)}
+        .status.submitted{color:#2563eb}
+        .status.returned{color:#c2410c}
+        .status.approved{color:#16845a}
+        .quick-links{display:grid;gap:8px;margin-top:14px}
+        .quick-link{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);font-weight:650;font-size:13.5px}
+        .quick-link:hover{border-color:#99f6e4;background:var(--soft);color:var(--brand-dark)}
+        @media(max-width:860px){.layout{display:block}aside{display:flex;gap:4px;overflow:auto;padding:10px}.nav-group{display:none}.nav{white-space:nowrap}.grid{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+@include('partials.demo-sandbox-banner')
+<header class="top">
+    <div class="brand"><span class="mark" aria-hidden="true">e</span><span>{{ $school->name }}</span></div>
+    <div class="user">
+        <span class="role-pill">{{ str_replace('_', ' ', $role ?? 'teacher') }}</span>
+        <span>{{ auth()->user()->name }}</span>
+    </div>
+</header>
+<div class="layout">
+    <aside>
+        <div class="nav-group">My Teaching</div>
+        <a class="nav active" href="{{ route('workspace.dashboard') }}">Overview</a>
+        @if(!($isInspector ?? false))
+            <a class="nav" href="{{ route('rph.weekly') }}">Weekly RPH</a>
+            <a class="nav" href="{{ route('rph.create') }}">New RPH</a>
+            <a class="nav" href="{{ route('timetable.index') }}">My Timetable (OCR)</a>
+        @endif
+        <a class="nav" href="{{ route('dskp.index') }}">DSKP / KP2027 Bank</a>
+        <a class="nav" href="{{ route('workspace.maklumat-am') }}">Maklumat Am</a>
+        <a class="nav" href="{{ route('teacher.profile.edit') }}">Teacher Record</a>
+        <a class="nav" href="{{ route('account.identities') }}">Google Accounts</a>
+
+        @if($isManager ?? false)
+            <div class="nav-group">School Management</div>
+            <a class="nav" href="{{ route('school.admin') }}">School Admin Console</a>
+            <a class="nav" href="{{ route('school.academic-data') }}">Academic Years &amp; Classes</a>
+            <a class="nav" href="{{ route('school.student-affairs') }}">Student Affairs &amp; PBD</a>
+            <a class="nav" href="{{ route('school.reports') }}">RPH Submission Reports</a>
+            <a class="nav" href="{{ route('school.inspector-view') }}">Inspector View</a>
+        @elseif($isInspector ?? false)
+            <div class="nav-group">Inspection</div>
+            <a class="nav" href="{{ route('school.inspector-view') }}">Scoped Inspector View</a>
+        @endif
+
+        <form method="post" action="{{ route('logout') }}" data-demo-bypass="1">@csrf<button class="logout" type="submit">Sign out</button></form>
+    </aside>
+
+    <main class="main">
+        @if(session('status'))
+            <div style="padding:12px 16px;border-radius:10px;background:var(--soft);border:1px solid #99f6e4;color:var(--brand-dark);font-weight:600;margin-bottom:18px">{{ session('status') }}</div>
+        @endif
+
+        <div class="heading">
+            <div>
+                <span class="eyebrow">{{ $school->subdomain }} · Adaptive Workspace</span>
+                <h1>Good to see you, {{ Str::of(auth()->user()->name)->before(' ') }}.</h1>
+                <p class="muted">Your personal teaching tools{{ ($isManager ?? false) ? ' and school management controls' : '' }} in one unified workspace.</p>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+                @if(!($isInspector ?? false))
+                    <a class="button" href="{{ route('rph.create') }}">New RPH</a>
+                    <a class="button secondary" href="{{ route('rph.weekly') }}">Weekly RPH</a>
+                @endif
+                @if($isManager ?? false)
+                    <a class="button secondary" href="{{ route('school.reports') }}">School Reports</a>
+                @endif
+            </div>
+        </div>
+
+        <section class="stats">
+            <div class="stat"><span>My Plans</span><strong>{{ $lessonPlanCount }}</strong></div>
+            <div class="stat orange"><span>Drafts</span><strong>{{ $statusCounts['draft'] }}</strong></div>
+            <div class="stat"><span>Submitted</span><strong>{{ $statusCounts['submitted'] }}</strong></div>
+            <div class="stat"><span>Approved</span><strong>{{ $statusCounts['approved'] }}</strong></div>
+            @if($isManager ?? false)
+                <div class="stat highlight"><span>School Pending Review</span><strong>{{ $pendingReviewCount ?? 0 }}</strong></div>
+            @endif
+        </section>
+
+        <div class="grid">
+            <section class="panel" id="lesson-plans">
+                <span class="eyebrow">My Recent RPH</span>
+                <h2>Lesson Plans</h2>
+                @if($recentPlans->isEmpty())
+                    <p class="empty">No lesson plans yet. Create your first plan or generate a full week from your timetable.</p>
+                @else
+                    <table>
+                        <thead><tr><th>Date</th><th>Subject / Class</th><th>Status</th></tr></thead>
+                        <tbody>
+                            @foreach($recentPlans as $plan)
+                                <tr>
+                                    <td>{{ $plan->lesson_date->format('d M Y') }}</td>
+                                    <td><strong>{{ $plan->subject }}</strong><div class="muted">{{ $plan->class_name }}</div></td>
+                                    <td class="status {{ $plan->status }}">{{ ucfirst($plan->status) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @endif
+            </section>
+
+            <section class="panel">
+                <span class="eyebrow">Role-Adaptive Shortcuts</span>
+                <h2>Quick Actions</h2>
+                <div class="quick-links">
+                    @if(!($isInspector ?? false))
+                        <a class="quick-link" href="{{ route('rph.create') }}"><span>Write New KPM RPH</span><span>&rarr;</span></a>
+                        <a class="quick-link" href="{{ route('rph.weekly') }}"><span>Weekly RPH Planner &amp; Batch Submit</span><span>&rarr;</span></a>
+                        <a class="quick-link" href="{{ route('timetable.index') }}"><span>Upload Timetable Photo / CSV (OCR)</span><span>&rarr;</span></a>
+                        <a class="quick-link" href="{{ route('rph.weekly.print') }}" target="_blank" rel="noopener"><span>Print Weekly Approval Packet</span><span>&rarr;</span></a>
+                    @endif
+                    @if($isManager ?? false)
+                        <a class="quick-link" href="{{ route('school.admin') }}"><span>Manage School Staff &amp; Website</span><span>&rarr;</span></a>
+                        <a class="quick-link" href="{{ route('school.reports') }}"><span>View School Submission Reports</span><span>&rarr;</span></a>
+                    @endif
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

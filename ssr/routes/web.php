@@ -69,6 +69,7 @@ Route::middleware(['platform.host', 'platform.auth', 'platform.permission:platfo
     Route::get('/', [OwnerSchoolController::class, 'index'])->name('owner.schools.index');
 });
 Route::middleware(['platform.host', 'platform.auth', 'platform.permission:platform.schools.manage', 'platform.mfa'])->prefix('owner/schools')->group(function () {
+    Route::post('/quick-invite', [\App\Http\Controllers\SchoolSetupWizardController::class, 'quickInvite'])->name('owner.schools.quick-invite');
     Route::get('/create', [OwnerSchoolController::class, 'create'])->name('owner.schools.create');
     Route::post('/', [OwnerSchoolController::class, 'store'])->name('owner.schools.store');
     Route::post('/{school}/invite', [OwnerSchoolController::class, 'inviteAdmin'])->name('owner.schools.invite');
@@ -208,6 +209,8 @@ Route::middleware('school')->group(function () {
     Route::post('/admin/rph/{lessonPlan}/archive', [LessonPlanReviewController::class, 'archive'])->name('rph.review.archive');
     });
     Route::middleware(['auth', 'school.member:school_admin,principal,vice_principal,inspector', 'permission:reports.view'])->get('/school-admin/inspector-view', SchoolInspectorController::class)->name('school.inspector-view');
+    Route::get('/setup/{token}', [\App\Http\Controllers\SchoolSetupWizardController::class, 'show'])->name('school.setup.show');
+    Route::post('/setup/{token}', [\App\Http\Controllers\SchoolSetupWizardController::class, 'save'])->name('school.setup.save');
     Route::post('/demo/enter', [SchoolHomeController::class, 'demoEnter'])->name('school.demo.enter');
     Route::get('/', SchoolHomeController::class)->name('school.home');
 });
