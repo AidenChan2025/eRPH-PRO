@@ -222,12 +222,7 @@
                         <span class="period-sub">{{ $card['saved'] ? 'Saved ('.ucfirst($card['status']).') ✓' : 'Draft / Unfilled' }}</span>
                     </div>
                     <div class="period-head-right" onclick="event.stopPropagation()">
-                        <select class="lang-select" data-lang-select aria-label="Card language">
-                            <option value="ms">BM</option>
-                            <option value="en">EN</option>
-                            <option value="zh">中文</option>
-                            <option value="ta">தமிழ்</option>
-                        </select>
+                        <button type="button" class="ws-btn secondary" style="min-height:26px;padding:0 9px;font-size:11px;display:none" data-dlp-toggle>DLP: EN</button>
                     </div>
                 </div>
 
@@ -287,6 +282,10 @@
                                         <input type="text" name="textbook_reference" value="" placeholder="Auto-filled from DSKP / Buku Teks Digital" data-textbook-input>
                                     </div>
                                 </div>
+                                <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap">
+                                    <button type="button" class="ws-btn secondary" style="min-height:32px;padding:0 10px;font-size:12px;display:none" data-undo-gen>↶ Undo</button>
+                                    <button type="button" class="ws-btn" style="min-height:34px;padding:0 14px;font-size:12.5px;background:linear-gradient(135deg,#303F9F 0%,#4f46e5 100%) !important" data-auto-gen>✨ 一键生成教案</button>
+                                </div>
                             </div>
                             <div class="rph-field full">
                                 <label data-i18n="title">Lesson Title / Topic</label>
@@ -338,6 +337,21 @@
         @endforeach
     </section>
 @endforeach
+
+<div id="upgrade-modal" style="display:none;position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.5);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:16px">
+    <div style="width:min(480px,100%);background:#fff;border-radius:18px;padding:26px;box-shadow:0 24px 60px rgba(15,23,42,.28);border-top:4px solid #303F9F">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <span class="ws-eyebrow" style="color:#303F9F">Upgrade to eRPH Pro</span>
+            <button type="button" id="upgrade-close" style="border:0;background:transparent !important;color:#64748b !important;font-size:22px;cursor:pointer">&times;</button>
+        </div>
+        <h2 style="margin:0 0 8px;font-size:21px">3 次免费体验已用完，解锁无限次一键生成</h2>
+        <p class="ws-muted" style="margin-bottom:18px">升级后即可无限次根据 DSKP/KP2027 一键生成完整四语教案，并享整周审核版 PDF 与 2027 RPT 年度计划。</p>
+        <div style="display:grid;gap:10px">
+            <a class="ws-btn" style="background:#303F9F !important;min-height:44px" href="mailto:hello@erphpro.com?subject=eRPH%20Pro%20Personal%20Upgrade">个人快速开通 Pro（无限次生成）&rarr;</a>
+            <button type="button" id="copy-principal-letter" class="ws-btn secondary" style="min-height:44px">📋 复制双语《致校长推荐信》（由校方统一开通）</button>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -349,11 +363,49 @@
         'ta' => trans('rph', [], 'ta'),
     ];
     $dskpLookupUrl = route('dskp.lookup');
+    $autoGenUrl = route('rph.auto-generate');
+    $isDemoSchool = $school->subdomain === 'demo' || (bool) $school->is_demo;
+    $quotaState = [
+        'is_paid' => (bool) ($isPaidPlan ?? false),
+        'used' => (int) ($freeGenerationsUsed ?? 0),
+        'limit' => 3,
+        'is_demo' => $isDemoSchool,
+        'csrf' => csrf_token(),
+    ];
 @endphp
 <script>
 (function () {
     const I18N = @json($rphI18n);
     const DSKP_LOOKUP_URL = @json($dskpLookupUrl);
+    const AUTO_GEN_URL = @json($autoGenUrl);
+    const QUOTA = @json($quotaState);
+
+    function getUsedCount() {
+        if (QUOTA.is_demo) {
+            return parseInt(localStorage.getItem('erph_demo_ai_used') || '0', 10) || 0;
+        }
+        return QUOTA.used;
+    }
+    function setUsedCount(n) {
+        QUOTA.used = n;
+        if (QUOTA.is_demo) {
+            localStorage.setItem('erph_demo_ai_used', String(n));
+        }
+        refreshAllGenButtons();
+    }
+    function refreshAllGenButtons() {
+        const used = getUsedCount();
+        const rem = Math.max(0, QUOTA.limit - used);
+        document.querySelectorAll('[data-auto-gen]').forEach(btn => {
+            if (QUOTA.is_paid && !QUOTA.is_demo) {
+                btn.textContent = '✨ 一键生成教案';
+            } else if (rem > 0) {
+                btn.textContent = '✨ 一键生成教案（免费体验剩余 ' + rem + '/' + QUOTA.limit + ' 次）';
+            } else {
+                btn.textContent = '🔒 一键生成（体验已用完 · 升级解锁）';
+            }
+        });
+    }
 
     function inferLang(subject, schoolType) {
         const s = (subject || '').toLowerCase();
@@ -498,7 +550,84 @@
             }
         });
 
+        const dlpBtn = card.querySelector('[data-dlp-toggle]');
+        const updateDlpVisibility = () => {
+            if (!dlpBtn) return;
+            const s = (subjInput?.value || '').toLowerCase();
+            const isMathSci = /matematik|math|sains|science|数学|科学/.test(s);
+            const showDlp = isMathSci && (schoolType === 'SJKC' || schoolType === 'SJKT');
+            dlpBtn.style.display = showDlp ? 'inline-flex' : 'none';
+        };
+        dlpBtn?.addEventListener('click', () => {
+            const current = card.getAttribute('data-active-lang');
+            const next = current === 'en' ? (schoolType === 'SJKT' ? 'ta' : 'zh') : 'en';
+            applyLang(card, next);
+            dlpBtn.textContent = next === 'en' ? 'DLP: EN' : (schoolType === 'SJKT' ? 'DLP: தமிழ்' : 'DLP: 中文');
+        });
+
         applyLang(card, inferLang(subjInput ? subjInput.value : '', schoolType));
+        updateDlpVisibility();
+
+        const genBtn = card.querySelector('[data-auto-gen]');
+        const undoBtn = card.querySelector('[data-undo-gen]');
+        let prevSnapshot = null;
+
+        undoBtn?.addEventListener('click', () => {
+            if (!prevSnapshot) return;
+            ['objectives', 'activities', 'assessment', 'emk', 'reflection'].forEach(k => {
+                const el = card.querySelector('[name="' + k + '"]');
+                if (el) el.value = prevSnapshot[k] || '';
+            });
+            undoBtn.style.display = 'none';
+        });
+
+        genBtn?.addEventListener('click', async () => {
+            const used = getUsedCount();
+            if ((!QUOTA.is_paid || QUOTA.is_demo) && used >= QUOTA.limit) {
+                const modal = document.getElementById('upgrade-modal');
+                if (modal) modal.style.display = 'flex';
+                return;
+            }
+            const lang = card.getAttribute('data-active-lang') || 'ms';
+            prevSnapshot = {};
+            ['objectives', 'activities', 'assessment', 'emk', 'reflection'].forEach(k => {
+                prevSnapshot[k] = card.querySelector('[name="' + k + '"]')?.value || '';
+            });
+            genBtn.disabled = true;
+            genBtn.textContent = 'Generating...';
+            try {
+                const res = await fetch(AUTO_GEN_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': QUOTA.csrf },
+                    body: JSON.stringify({
+                        subject: subjInput?.value || 'Bahasa Melayu',
+                        class_name: classInput?.value || '',
+                        title: titleInput?.value || '',
+                        content_standard: skInput?.value || '',
+                        standards: spInput?.value || '',
+                        lang: lang,
+                    }),
+                });
+                const json = await res.json();
+                if (res.status === 402 || json.upgrade_required) {
+                    setUsedCount(QUOTA.limit);
+                    const modal = document.getElementById('upgrade-modal');
+                    if (modal) modal.style.display = 'flex';
+                    return;
+                }
+                if (json.data) {
+                    ['objectives', 'activities', 'assessment', 'emk', 'reflection'].forEach(k => {
+                        const el = card.querySelector('[name="' + k + '"]');
+                        if (el && json.data[k]) el.value = json.data[k];
+                    });
+                    if (undoBtn) undoBtn.style.display = 'inline-flex';
+                    setUsedCount(QUOTA.is_demo ? used + 1 : (json.used ?? used + 1));
+                }
+            } finally {
+                genBtn.disabled = false;
+                refreshAllGenButtons();
+            }
+        });
         let dskpLoaded = false;
         const ensureDskpLoaded = () => {
             if (!dskpLoaded) {
@@ -515,6 +644,7 @@
         if (subjInput) {
             subjInput.addEventListener('input', () => {
                 applyLang(card, inferLang(subjInput.value, schoolType));
+                updateDlpVisibility();
                 scheduleLookup();
             });
         }
@@ -572,6 +702,17 @@
     }
 
     document.querySelectorAll('[data-period-card]').forEach(initCard);
+    refreshAllGenButtons();
+
+    document.getElementById('upgrade-close')?.addEventListener('click', () => {
+        const m = document.getElementById('upgrade-modal');
+        if (m) m.style.display = 'none';
+    });
+    document.getElementById('copy-principal-letter')?.addEventListener('click', (e) => {
+        const letter = "Kepada Tuan/Puan Guru Besar,\n\nSaya ingin mencadangkan sekolah kita menggunakan eRPH Pro (erphpro.com) untuk memudahkan penyediaan RPH mingguan, RPT 2027 dan semakan pentadbir.\n\n敬爱的校长：推荐本校采用 eRPH Pro，支持 2027 RPT 年度计划、DSKP 课标自动关联与一键生成四语教案，可大幅减轻全校老师备课与行政审核负担。";
+        navigator.clipboard?.writeText(letter);
+        e.target.textContent = '已复制双语推荐信 ✓（可直接发 WhatsApp 给校长）';
+    });
 
     const toggleAllBtn = document.getElementById('rph-toggle-all');
     if (toggleAllBtn) {

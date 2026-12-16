@@ -46,6 +46,14 @@ class LessonPlanController extends Controller
                 ->get()
             : collect();
 
+        $user = $request->user();
+        $isPaidPlan = (bool) ($user->is_pro ?? false)
+            || \Illuminate\Support\Facades\DB::table('school_subscriptions')
+                ->where('school_id', $school->id)
+                ->whereIn('status', ['active', 'trialing'])
+                ->exists();
+        $freeGenerationsUsed = (int) ($user->free_ai_generations_used ?? 0);
+
         return view('lesson-plans.create', [
             'school' => $school,
             'assignments' => $assignments,
@@ -54,6 +62,92 @@ class LessonPlanController extends Controller
             'weekEnd' => $weekEnd,
             'timetableEntries' => $timetableEntries,
             'weekPlans' => $weekPlans,
+            'isPaidPlan' => $isPaidPlan,
+            'freeGenerationsUsed' => $freeGenerationsUsed,
+        ]);
+    }
+
+    public function autoGenerate(Request $request)
+    {
+        $school = $request->attributes->get('school');
+        $user = $request->user();
+        $data = $request->validate([
+            'subject' => ['required', 'string', 'max:120'],
+            'class_name' => ['nullable', 'string', 'max:120'],
+            'title' => ['nullable', 'string', 'max:240'],
+            'content_standard' => ['nullable', 'string', 'max:2000'],
+            'standards' => ['nullable', 'string', 'max:2000'],
+            'lang' => ['nullable', 'in:ms,en,zh,ta'],
+        ]);
+
+        $isPaid = (bool) ($user->is_pro ?? false)
+            || \Illuminate\Support\Facades\DB::table('school_subscriptions')
+                ->where('school_id', $school->id)
+                ->whereIn('status', ['active', 'trialing'])
+                ->exists();
+
+        $used = (int) (\Illuminate\Support\Facades\DB::table('users')->where('id', $user->id)->value('free_ai_generations_used') ?? 0);
+        if (! $isPaid && $used >= 3) {
+            return response()->json([
+                'upgrade_required' => true,
+                'is_paid' => false,
+                'used' => $used,
+                'limit' => 3,
+                'remaining' => 0,
+                'message' => 'Free trial limit (3/3) reached. Upgrade to unlock unlimited RPH generation.',
+            ], 402);
+        }
+
+        if (! $isPaid) {
+            $used++;
+            \Illuminate\Support\Facades\DB::table('users')
+                ->where('id', $user->id)
+                ->update(['free_ai_generations_used' => $used]);
+        }
+
+        $lang = $data['lang'] ?? 'ms';
+        $subject = trim($data['subject']);
+        $topic = trim((string) (($data['title'] ?? '') ?: $subject));
+        $sp = trim((string) (($data['standards'] ?? '') ?: (($data['content_standard'] ?? '') ?: $topic)));
+
+        $generated = match ($lang) {
+            'en' => [
+                'objectives' => "By the end of the lesson, pupils will be able to:\n1. Identify and explain key concepts of {$topic} based on {$sp}.\n2. Complete guided group tasks and individual exercises accurately.",
+                'activities' => "1. Induction Set (5 min): Teacher displays visual stimulus related to {$topic} and elicits prior knowledge.\n2. Development / PAK-21 (40 min): Pupils collaborate in groups (Think-Pair-Share / Gallery Walk) to explore {$sp} and present findings.\n3. Closure (15 min): Teacher summarizes key takeaways and conducts quick PBD formative check.",
+                'assessment' => 'Observation, Oral Q&A, Written Worksheet (PBD TP 4)',
+                'emk' => 'Language, Values, Creative Thinking · PAK-21: Gallery Walk',
+                'reflection' => '__/30 pupils achieved the learning objectives. __ pupils were given guided support.',
+            ],
+            'zh' => [
+                'objectives' => "本课结束前，学生能够：\n1. 根据「{$sp}」，正确理解并说出《{$topic}》的核心概念。\n2. 在小组合作与课堂练习中准确完成相关学习任务。",
+                'activities' => "1. 导入（5分钟）：教师展示与《{$topic}》相关的情境图/提问，引发学生兴趣与旧有经验。\n2. 发展与21世纪教学（40分钟）：教师讲解重点，学生分组进行协作探究（Think-Pair-Share / 分组展示），落实「{$sp}」。\n3. 总结与评估（15分钟）：师生共同归纳要点，教师进行随堂口头与书面评估。",
+                'assessment' => '课堂观察、口头问答、活页练习（PBD TP 4）',
+                'emk' => '语言、道德价值、高层次思维（KBAT）· PAK-21：分组展示',
+                'reflection' => '__/30 位学生达标，__ 位学生进行课后辅导。',
+            ],
+            'ta' => [
+                'objectives' => "பாட இறுதியில் மாணவர்கள்:\n1. {$sp} அடிப்படையில் {$topic} பற்றிய முக்கியக் கருத்துகளை அடையாளம் காண்பர்.\n2. குழு மற்றும் தனிநபர் பயிற்சிகளைச் சரியாகச் செய்வர்.",
+                'activities' => "1. பீடிகை (5 நிமிடம்): {$topic} தொடர்பான படங்கள் மூலம் மாணவர்களின் ஆர்வத்தைத் தூண்டுதல்.\n2. வளர்ச்சி / PAK-21 (40 நிமிடம்): குழு கலந்துரையாடல் மூலம் {$sp} பயிற்சி செய்தல்.\n3. முடிவு (15 நிமிடம்): பாடச் சுருக்கம் மற்றும் மதிப்பீடு.",
+                'assessment' => 'உற்றுநோக்கல், வாய்மொழி, எழுத்துப் பயிற்சி (PBD TP 4)',
+                'emk' => 'மொழி, நன்னெறி · PAK-21: குழு கலந்துரையாடல்',
+                'reflection' => '__/30 மாணவர்கள் கற்றல் நோக்கத்தை அடைந்தனர். __ மாணவர்களுக்கு வழிகாட்டல் வழங்கப்பட்டது.',
+            ],
+            default => [
+                'objectives' => "Pada akhir PdPc, murid dapat:\n1. Mengenal pasti dan menghuraikan isi utama {$topic} berdasarkan {$sp}.\n2. Menyelesaikan aktiviti kumpulan serta latihan pengukuhan dengan tepat.",
+                'activities' => "1. Set Induksi (5 minit): Guru memaparkan bahan rangsangan berkaitan {$topic} dan bersoal jawab dengan murid.\n2. Perkembangan / PAK-21 (40 minit): Murid berbincang secara berkumpulan (Gallery Walk / Think-Pair-Share) bagi menguasai {$sp} dan membentangkan hasil.\n3. Penutup (15 minit): Guru merumuskan isi pelajaran dan menjalankan pentaksiran formatif.",
+                'assessment' => 'Pemerhatian, Lisan & Lembaran Kerja (PBD TP 4)',
+                'emk' => 'Bahasa, Nilai Murni, KBAT · PAK-21: Gallery Walk',
+                'reflection' => '__/30 orang murid mencapai objektif PdPc. __ orang murid diberikan bimbingan susulan.',
+            ],
+        };
+
+        return response()->json([
+            'upgrade_required' => false,
+            'is_paid' => $isPaid,
+            'used' => $used,
+            'limit' => 3,
+            'remaining' => $isPaid ? null : max(0, 3 - $used),
+            'data' => $generated,
         ]);
     }
 

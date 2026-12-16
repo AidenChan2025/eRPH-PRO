@@ -156,6 +156,7 @@ Route::middleware('school')->group(function () {
         Route::post('/timetable/uploads/{upload}/apply', [\App\Http\Controllers\TeacherTimetableController::class, 'apply'])->name('timetable.apply');
         Route::get('/rph/create', [LessonPlanController::class, 'create'])->name('rph.create');
         Route::post('/rph', [LessonPlanController::class, 'store'])->name('rph.store');
+        Route::post('/rph/auto-generate', [LessonPlanController::class, 'autoGenerate'])->name('rph.auto-generate');
         Route::post('/workspace/lesson-plans/ai-generate', [\App\Http\Controllers\LessonPlanAiController::class, 'generate'])->name('lesson-plans.ai-generate');
         Route::middleware('throttle:20,1')->post('/rph/ai-coteaching-split', [\App\Http\Controllers\LessonPlanAiController::class, 'coTeachingSplit'])->name('rph.ai-coteaching-split');
         Route::get('/rph/{lessonPlan}/edit', [LessonPlanController::class, 'edit'])->name('rph.edit');

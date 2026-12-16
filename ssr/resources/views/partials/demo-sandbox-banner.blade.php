@@ -30,6 +30,7 @@
     if (resetBtn) {
         resetBtn.addEventListener('click', function () {
             localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem('erph_demo_ai_used');
             window.location.reload();
         });
     }

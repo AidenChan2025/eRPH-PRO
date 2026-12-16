@@ -166,6 +166,46 @@ class WeeklyRphWorkflowTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_auto_generate_rph_allows_three_free_trials_then_requires_upgrade_while_pro_is_unlimited(): void
+    {
+        $this->seed();
+        [$school, $teacher] = $this->teacherFixture();
+
+        for ($i = 1; $i <= 3; $i++) {
+            $this->actingAs($teacher)
+                ->postJson("http://{$school->subdomain}.erphpro.com/rph/auto-generate", [
+                    'subject' => 'English',
+                    'class_name' => '4 Arif',
+                    'title' => 'Unit 1: Where Are You From?',
+                    'lang' => 'en',
+                ])
+                ->assertOk()
+                ->assertJsonPath('remaining', 3 - $i)
+                ->assertJsonPath('upgrade_required', false);
+        }
+
+        // 4th attempt returns 402 Payment Required
+        $this->actingAs($teacher)
+            ->postJson("http://{$school->subdomain}.erphpro.com/rph/auto-generate", [
+                'subject' => 'English',
+                'lang' => 'en',
+            ])
+            ->assertStatus(402)
+            ->assertJsonPath('upgrade_required', true)
+            ->assertJsonPath('remaining', 0);
+
+        // Pro user gets unlimited generations
+        \Illuminate\Support\Facades\DB::table('users')->where('id', $teacher->id)->update(['is_pro' => true]);
+        $this->actingAs($teacher->fresh())
+            ->postJson("http://{$school->subdomain}.erphpro.com/rph/auto-generate", [
+                'subject' => '华文',
+                'lang' => 'zh',
+            ])
+            ->assertOk()
+            ->assertJsonPath('is_paid', true)
+            ->assertJsonPath('upgrade_required', false);
+    }
+
     private function teacherFixture(): array
     {
         $school = School::where('subdomain', 'demo')->firstOrFail();
