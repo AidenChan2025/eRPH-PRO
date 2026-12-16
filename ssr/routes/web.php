@@ -139,6 +139,7 @@ Route::middleware('school')->group(function () {
     Route::middleware(['auth', 'school.member'])->group(function () {
         Route::get('/dskp', [DskpController::class, 'index'])->name('dskp.index');
         Route::get('/dskp/lookup', [DskpController::class, 'lookup'])->name('dskp.lookup');
+        Route::get('/rpt', [\App\Http\Controllers\RptController::class, 'index'])->name('rpt.index');
         Route::get('/account/identities', [GoogleAuthController::class, 'identities'])->name('account.identities');
         Route::delete('/account/identities/{identity}', [GoogleAuthController::class, 'unlinkIdentity'])->name('account.identities.unlink');
         Route::get('/profile', [TeacherProfileController::class, 'edit'])->name('teacher.profile.edit');
@@ -170,6 +171,7 @@ Route::middleware('school')->group(function () {
         Route::post('/pbd', [\App\Http\Controllers\StudentAffairsController::class, 'pbd'])->name('school.student-affairs.pbd.store');
         Route::middleware('throttle:20,1')->post('/pbd/ai-suggest', [\App\Http\Controllers\StudentAffairsController::class, 'aiSuggestPbd'])->name('school.student-affairs.pbd.ai-suggest');
     });
+    Route::middleware(['auth', 'school.member', \App\Http\Middleware\PreventSensitiveResponseCaching::class])->get('/rpt/print', [\App\Http\Controllers\RptController::class, 'print'])->name('rpt.print');
     Route::middleware(['auth', 'school.member', \App\Http\Middleware\PreventSensitiveResponseCaching::class])->get('/timetable/uploads/{upload}/image', [\App\Http\Controllers\TeacherTimetableController::class, 'image'])->name('timetable.image');
     Route::middleware(['auth', 'school.member', \App\Http\Middleware\PreventSensitiveResponseCaching::class])->get('/rph/weekly/print', [\App\Http\Controllers\WeeklyLessonPlanController::class, 'printWeek'])->name('rph.weekly.print');
     Route::middleware(['auth', 'school.member', \App\Http\Middleware\PreventSensitiveResponseCaching::class])->get('/rph/{lessonPlan}/print', [LessonPlanController::class, 'print'])->name('rph.print');

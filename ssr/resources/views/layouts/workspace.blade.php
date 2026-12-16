@@ -95,6 +95,7 @@
             <a class="ws-nav {{ request()->routeIs('timetable.*') ? 'active' : '' }}" href="{{ route('timetable.index') }}"><i class="ic">◷</i><span>My Timetable (OCR)</span></a>
         @endif
         <a class="ws-nav {{ request()->routeIs('dskp.*') ? 'active' : '' }}" href="{{ route('dskp.index') }}"><i class="ic">☰</i><span>DSKP / KP2027 Bank</span></a>
+        <a class="ws-nav {{ request()->routeIs('rpt.*') ? 'active' : '' }}" href="{{ route('rpt.index') }}"><i class="ic">▤</i><span>Annual Plan (RPT 2027)</span></a>
         <a class="ws-nav {{ request()->routeIs('workspace.maklumat-am') ? 'active' : '' }}" href="{{ route('workspace.maklumat-am') }}"><i class="ic">ℹ</i><span>Maklumat Am</span></a>
         <a class="ws-nav {{ request()->routeIs('teacher.profile.*') ? 'active' : '' }}" href="{{ route('teacher.profile.edit') }}"><i class="ic">☺</i><span>Teacher record</span></a>
         <a class="ws-nav {{ request()->routeIs('account.identities') ? 'active' : '' }}" href="{{ route('account.identities') }}"><i class="ic">⚙</i><span>Google Accounts</span></a>
