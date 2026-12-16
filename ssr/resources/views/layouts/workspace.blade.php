@@ -144,5 +144,6 @@
 })();
 </script>
 @stack('scripts')
+@include('partials.smart-help-fab')
 </body>
 </html>
