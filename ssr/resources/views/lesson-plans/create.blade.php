@@ -333,15 +333,19 @@
 @endsection
 
 @push('scripts')
-<script>
-(function () {
-    const I18N = @json([
+@php
+    $rphI18n = [
         'ms' => trans('rph', [], 'ms'),
         'en' => trans('rph', [], 'en'),
         'zh' => trans('rph', [], 'zh'),
         'ta' => trans('rph', [], 'ta'),
-    ]);
-    const DSKP_LOOKUP_URL = @json(route('dskp.lookup'));
+    ];
+    $dskpLookupUrl = route('dskp.lookup');
+@endphp
+<script>
+(function () {
+    const I18N = @json($rphI18n);
+    const DSKP_LOOKUP_URL = @json($dskpLookupUrl);
 
     function inferLang(subject, schoolType) {
         const s = (subject || '').toLowerCase();
