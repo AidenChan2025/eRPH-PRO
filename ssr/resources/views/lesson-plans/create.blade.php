@@ -21,8 +21,15 @@
     .day-pane{display:none;gap:14px;flex-direction:column}
     .day-pane.active{display:flex}
 
-    .period-card{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 4px 16px rgba(15,23,42,.035)}
-    .period-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px;background:#f8fafc;border-bottom:1px solid var(--line);cursor:pointer}
+    .period-card{border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 3px 12px rgba(15,23,42,.035);transition:box-shadow .16s ease,transform .16s ease,border-color .16s ease}
+    .period-card:hover{box-shadow:0 8px 22px rgba(15,23,42,.075)}
+    .period-card.is-collapsed{border-left-color:#94a3b8}
+    .period-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;background:#f8fafc;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;transition:background .15s ease}
+    .period-head:hover{background:#f0fdfa}
+    .period-chevron{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:#e2e8f0;color:#334155;font-size:12px;font-weight:800;transition:transform .18s ease,background .15s ease}
+    .period-card:not(.is-collapsed) .period-chevron{transform:rotate(180deg);background:#ccfbf1;color:#115e59}
+    .period-body{padding:18px;animation:rphFadeIn .16s ease-out}
+    @keyframes rphFadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
     .period-head-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
     .period-num{padding:3px 9px;border-radius:7px;background:var(--brand);color:#fff;font-size:11.5px;font-weight:800}
     .period-meta{font-size:13.5px;font-weight:700;color:var(--ink)}
@@ -104,6 +111,8 @@
         <a class="ws-btn secondary" href="{{ route('rph.create', ['week_start' => $nextWeek->toDateString()]) }}">Next &rarr;</a>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="ws-btn secondary" type="button" id="rph-expand-all">Expand All</button>
+        <button class="ws-btn secondary" type="button" id="rph-collapse-all">Collapse All</button>
         <form method="post" action="{{ route('rph.weekly.clone') }}" style="margin:0">
             @csrf
             <input type="hidden" name="source_week_start" value="{{ $prevWeek->toDateString() }}">
@@ -211,6 +220,7 @@
             <article class="period-card {{ $collapsed ? 'is-collapsed' : '' }}" data-period-card data-day="{{ $dayNum }}" data-school-type="{{ $schoolType }}">
                 <div class="period-head" data-toggle-card>
                     <div class="period-head-left">
+                        <span class="period-chevron" aria-hidden="true">▾</span>
                         <span class="period-num">P{{ $idx + 1 }}</span>
                         <span class="period-meta">{{ $card['start_time'] }}–{{ $card['end_time'] }} · {{ $card['subject'] ?: 'New Subject' }} · {{ $card['class_name'] ?: 'Class' }}</span>
                         <span class="period-sub">{{ $card['saved'] ? 'Saved ('.ucfirst($card['status']).') ✓' : 'Draft / Unfilled' }}</span>
@@ -490,10 +500,19 @@
         });
 
         applyLang(card, inferLang(subjInput ? subjInput.value : '', schoolType));
-        loadDskp();
+        let dskpLoaded = false;
+        const ensureDskpLoaded = () => {
+            if (!dskpLoaded) {
+                dskpLoaded = true;
+                loadDskp();
+            }
+        };
+        if (!card.classList.contains('is-collapsed')) {
+            ensureDskpLoaded();
+        }
 
         let lookupTimer = null;
-        const scheduleLookup = () => { clearTimeout(lookupTimer); lookupTimer = setTimeout(loadDskp, 350); };
+        const scheduleLookup = () => { clearTimeout(lookupTimer); lookupTimer = setTimeout(() => { dskpLoaded = true; loadDskp(); }, 300); };
         if (subjInput) {
             subjInput.addEventListener('input', () => {
                 applyLang(card, inferLang(subjInput.value, schoolType));
@@ -510,7 +529,10 @@
 
         const head = card.querySelector('[data-toggle-card]');
         if (head) {
-            head.addEventListener('click', () => card.classList.toggle('is-collapsed'));
+            head.addEventListener('click', () => {
+                const nowCollapsed = card.classList.toggle('is-collapsed');
+                if (!nowCollapsed) ensureDskpLoaded();
+            });
         }
 
         // Copy to Parallel Class (inherits SK/SP/Objectives/Activities/Assessment, clears Reflection!)
@@ -550,6 +572,15 @@
     }
 
     document.querySelectorAll('[data-period-card]').forEach(initCard);
+
+    document.getElementById('rph-expand-all')?.addEventListener('click', () => {
+        document.querySelectorAll('.day-pane.active [data-period-card]').forEach(c => {
+            if (c.classList.contains('is-collapsed')) c.querySelector('[data-toggle-card]')?.click();
+        });
+    });
+    document.getElementById('rph-collapse-all')?.addEventListener('click', () => {
+        document.querySelectorAll('.day-pane.active [data-period-card]').forEach(c => c.classList.add('is-collapsed'));
+    });
 })();
 </script>
 @endpush
