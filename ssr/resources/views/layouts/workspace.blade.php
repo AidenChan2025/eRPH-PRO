@@ -112,9 +112,10 @@
             <a class="ws-nav {{ request()->routeIs('school.inspector-view') ? 'active' : '' }}" href="{{ route('school.inspector-view') }}"><i class="ic">◎</i><span>Scoped Inspector View</span></a>
         @endif
 
+        <button type="button" id="ws-sidebar-collapse-bottom" class="ws-logout" style="margin-top:16px;color:var(--muted)" onclick="document.getElementById('ws-sidebar-toggle')?.click()"><i class="ic">«</i><span>Collapse Sidebar</span></button>
         <form method="post" action="{{ route('logout') }}" data-demo-bypass="1">
             @csrf
-            <button class="ws-logout" type="submit"><i class="ic">↪</i><span>Sign out</span></button>
+            <button class="ws-logout" type="submit" style="margin-top:4px"><i class="ic">↪</i><span>Sign out</span></button>
         </form>
     </aside>
 

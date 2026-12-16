@@ -34,10 +34,9 @@
     .period-num{padding:3px 9px;border-radius:7px;background:var(--brand);color:#fff;font-size:11.5px;font-weight:800}
     .period-meta{font-size:13.5px;font-weight:700;color:var(--ink)}
     .period-sub{font-size:12px;color:var(--muted)}
-    .period-head-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-    button.lang-pill{padding:5px 10px;border-radius:7px;border:1px solid #cbd5e1;background:#ffffff !important;color:#334155 !important;font:700 11.5px/1 inherit;cursor:pointer}
-    button.lang-pill:hover{border-color:#0f766e;color:#0f766e !important}
-    button.lang-pill.active{background:#0f766e !important;color:#ffffff !important;border-color:#0f766e}
+    .period-head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    select.lang-select{min-height:28px;padding:0 8px;border-radius:7px;border:1px solid #cbd5e1;background:#ffffff !important;color:#0f172a !important;font:700 11.5px/1 inherit;cursor:pointer}
+    select.lang-select:focus{outline:2px solid rgba(15,118,110,.25);border-color:#0f766e}
     .period-body{padding:18px}
     .period-card.is-collapsed .period-body{display:none}
     .period-card.is-collapsed .period-head{border-bottom:0}
@@ -74,21 +73,24 @@
     $entriesByDay = $timetableEntries->groupBy('day_of_week');
 @endphp
 
-<div class="ws-heading">
+<div class="ws-heading" style="margin-bottom:12px">
     <div>
-        <span class="ws-eyebrow">Week {{ $weekStart->isoWeek() }} · {{ $weekStart->format('d M Y') }} – {{ $weekEnd->format('d M Y') }}</span>
-        <h1>Weekly RPH Studio</h1>
-        <p class="ws-muted">Switch Mon–Fri tabs to write from Period 1 to the last period. Labels auto-adapt to BM, English, 中文, or தமிழ் based on subject &amp; school type ({{ $schoolType }}).</p>
+        <span class="ws-eyebrow">Week {{ $weekStart->isoWeek() }} · {{ $weekStart->format('d M Y') }} – {{ $weekEnd->format('d M Y') }} · {{ $schoolType }}</span>
+        <h1 style="margin:2px 0 0">Weekly RPH Studio</h1>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <a class="ws-btn secondary" href="{{ route('rph.weekly.print', ['week_start' => $weekStart->toDateString()]) }}" target="_blank" rel="noopener">Print Weekly PDF</a>
-        <a class="ws-btn secondary" href="{{ route('rph.weekly', ['week_start' => $weekStart->toDateString()]) }}">Weekly Overview</a>
+        <form method="post" action="{{ route('rph.weekly.submit') }}" style="margin:0">
+            @csrf
+            <input type="hidden" name="week_start" value="{{ $weekStart->toDateString() }}">
+            <button class="ws-btn" type="submit">Batch Submit Week</button>
+        </form>
     </div>
 </div>
 
-<div class="rph-week-bar">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <a class="ws-btn secondary" href="{{ route('rph.create', ['week_start' => $prevWeek->toDateString()]) }}">&larr; Prev</a>
+<div class="rph-week-bar" style="padding:10px 14px;margin-bottom:12px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <a class="ws-btn secondary" href="{{ route('rph.create', ['week_start' => $prevWeek->toDateString()]) }}">&larr;</a>
         @php
             $yearStartMonday = \Carbon\Carbon::create($weekStart->year, 1, 1)->startOfWeek(\Carbon\Carbon::MONDAY);
             if ($yearStartMonday->year < $weekStart->year) {
@@ -108,22 +110,16 @@
                 </option>
             @endfor
         </select>
-        <a class="ws-btn secondary" href="{{ route('rph.create', ['week_start' => $nextWeek->toDateString()]) }}">Next &rarr;</a>
+        <a class="ws-btn secondary" href="{{ route('rph.create', ['week_start' => $nextWeek->toDateString()]) }}">&rarr;</a>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="ws-btn secondary" type="button" id="rph-expand-all">Expand All</button>
-        <button class="ws-btn secondary" type="button" id="rph-collapse-all">Collapse All</button>
         <form method="post" action="{{ route('rph.weekly.clone') }}" style="margin:0">
             @csrf
             <input type="hidden" name="source_week_start" value="{{ $prevWeek->toDateString() }}">
             <input type="hidden" name="target_week_start" value="{{ $weekStart->toDateString() }}">
             <button class="ws-btn secondary" type="submit">Clone Previous Week</button>
         </form>
-        <form method="post" action="{{ route('rph.weekly.submit') }}" style="margin:0">
-            @csrf
-            <input type="hidden" name="week_start" value="{{ $weekStart->toDateString() }}">
-            <button class="ws-btn" type="submit">Batch Submit Week</button>
-        </form>
+        <button class="ws-btn secondary" type="button" id="rph-toggle-all" data-expanded="0">Expand All</button>
     </div>
 </div>
 
@@ -226,11 +222,12 @@
                         <span class="period-sub">{{ $card['saved'] ? 'Saved ('.ucfirst($card['status']).') ✓' : 'Draft / Unfilled' }}</span>
                     </div>
                     <div class="period-head-right" onclick="event.stopPropagation()">
-                        <button type="button" class="lang-pill" data-lang-btn="ms">BM</button>
-                        <button type="button" class="lang-pill" data-lang-btn="en">EN</button>
-                        <button type="button" class="lang-pill" data-lang-btn="zh">中文</button>
-                        <button type="button" class="lang-pill" data-lang-btn="ta">தமிழ்</button>
-                        <button type="button" class="ws-btn secondary" style="min-height:28px;padding:0 10px;font-size:11.5px" data-copy-parallel>Copy to Parallel Class</button>
+                        <select class="lang-select" data-lang-select aria-label="Card language">
+                            <option value="ms">BM</option>
+                            <option value="en">EN</option>
+                            <option value="zh">中文</option>
+                            <option value="ta">தமிழ்</option>
+                        </select>
                     </div>
                 </div>
 
@@ -328,8 +325,9 @@
                         <div class="card-foot">
                             <span class="autosave-tag" data-autosave-status>Auto-save ready (2s debounce)</span>
                             <div style="display:flex;gap:8px;flex-wrap:wrap">
+                                <button type="button" class="ws-btn secondary" data-copy-parallel title="Copy lesson plan to another class (reflection cleared)">⧉ Copy Class</button>
                                 @if($card['plan_id'])
-                                    <a class="ws-btn secondary" href="{{ route('rph.print', $card['plan_id']) }}" target="_blank" rel="noopener">Print Single RPH</a>
+                                    <a class="ws-btn secondary" href="{{ route('rph.print', $card['plan_id']) }}" target="_blank" rel="noopener">Print RPH</a>
                                 @endif
                                 <button class="ws-btn" type="submit" data-i18n="save_btn">Save Draft RPH</button>
                             </div>
@@ -371,7 +369,8 @@
     function applyLang(card, lang) {
         const dict = I18N[lang] || I18N.ms;
         card.setAttribute('data-active-lang', lang);
-        card.querySelectorAll('[data-lang-btn]').forEach(b => b.classList.toggle('active', b.getAttribute('data-lang-btn') === lang));
+        const langSel = card.querySelector('[data-lang-select]');
+        if (langSel) langSel.value = lang;
         card.querySelectorAll('[data-i18n]').forEach(el => {
             const k = el.getAttribute('data-i18n');
             if (dict[k]) el.textContent = dict[k];
@@ -523,9 +522,10 @@
             classInput.addEventListener('input', scheduleLookup);
         }
 
-        card.querySelectorAll('[data-lang-btn]').forEach(btn => {
-            btn.addEventListener('click', () => applyLang(card, btn.getAttribute('data-lang-btn')));
-        });
+        const langSel = card.querySelector('[data-lang-select]');
+        if (langSel) {
+            langSel.addEventListener('change', () => applyLang(card, langSel.value));
+        }
 
         const head = card.querySelector('[data-toggle-card]');
         if (head) {
@@ -573,14 +573,22 @@
 
     document.querySelectorAll('[data-period-card]').forEach(initCard);
 
-    document.getElementById('rph-expand-all')?.addEventListener('click', () => {
-        document.querySelectorAll('.day-pane.active [data-period-card]').forEach(c => {
-            if (c.classList.contains('is-collapsed')) c.querySelector('[data-toggle-card]')?.click();
+    const toggleAllBtn = document.getElementById('rph-toggle-all');
+    if (toggleAllBtn) {
+        toggleAllBtn.addEventListener('click', () => {
+            const expanded = toggleAllBtn.getAttribute('data-expanded') === '1';
+            const cards = document.querySelectorAll('.day-pane.active [data-period-card]');
+            cards.forEach(c => {
+                if (expanded) {
+                    c.classList.add('is-collapsed');
+                } else if (c.classList.contains('is-collapsed')) {
+                    c.querySelector('[data-toggle-card]')?.click();
+                }
+            });
+            toggleAllBtn.setAttribute('data-expanded', expanded ? '0' : '1');
+            toggleAllBtn.textContent = expanded ? 'Expand All' : 'Collapse All';
         });
-    });
-    document.getElementById('rph-collapse-all')?.addEventListener('click', () => {
-        document.querySelectorAll('.day-pane.active [data-period-card]').forEach(c => c.classList.add('is-collapsed'));
-    });
+    }
 })();
 </script>
 @endpush
