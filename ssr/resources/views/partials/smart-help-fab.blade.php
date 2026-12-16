@@ -5,187 +5,205 @@
     $helpSchoolCode = $helpSchool ? strtoupper((string) ($helpSchool->school_code ?: $helpSchool->subdomain)) : 'PUBLIC';
 
     $helpContext = match (true) {
-        str_starts_with($helpRoute, 'rph.') => 'rph',
+        $helpRoute === 'rph.create' || $helpRoute === 'rph.edit' => 'rph',
+        str_starts_with($helpRoute, 'rph.weekly') => 'weekly',
         str_starts_with($helpRoute, 'timetable.') => 'timetable',
+        str_starts_with($helpRoute, 'rpt.') => 'rpt',
         str_starts_with($helpRoute, 'school.') => 'management',
         default => 'demo',
     };
+
+    $allKb = config('erph_help_kb', []);
+    $currentSection = $allKb[$helpContext] ?? ($allKb['demo'] ?? ['title' => 'eRPH Copilot', 'items' => []]);
+    $flatKb = [];
+    foreach ($allKb as $ctxKey => $sec) {
+        foreach (($sec['items'] ?? []) as $it) {
+            $flatKb[] = array_merge($it, ['ctx' => $ctxKey]);
+        }
+    }
 @endphp
 
 <style>
-    .sh-fab{position:fixed;right:24px;bottom:24px;z-index:40;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 16px;border-radius:999px;border:0;background:#303F9F !important;color:#fff !important;font:700 13px/1 Inter,ui-sans-serif,system-ui,sans-serif;box-shadow:0 10px 28px rgba(48,63,159,.35);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
-    .sh-fab:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(48,63,159,.45)}
-    .sh-fab-dot{width:8px;height:8px;border-radius:50%;background:#38bdf8;display:inline-block}
-    .sh-backdrop{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.35);backdrop-filter:blur(2px);display:none}
-    .sh-backdrop.is-open{display:block}
-    .sh-drawer{position:fixed;top:0;right:0;bottom:0;z-index:51;width:min(380px,100vw);background:#fff;color:#0f172a;box-shadow:-12px 0 36px rgba(15,23,42,.18);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .2s ease;font:13.5px/1.5 Inter,ui-sans-serif,system-ui,sans-serif}
-    .sh-drawer.is-open{transform:translateX(0)}
-    .sh-head{padding:16px 18px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;background:#f8fafc}
-    .sh-head strong{font-size:15px;color:#0f172a}
-    .sh-head small{display:block;font-size:11px;color:#64748b}
-    .sh-close{border:0;background:transparent !important;color:#64748b !important;font-size:22px;line-height:1;cursor:pointer;padding:2px 6px}
-    .sh-body{flex:1;overflow-y:auto;padding:16px 18px;display:grid;gap:14px;align-content:start}
-    .sh-card{padding:13px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
-    .sh-card h4{margin:0 0 6px;font-size:13px;color:#303F9F;text-transform:uppercase;letter-spacing:.05em}
-    .sh-card p,.sh-card li{margin:0;color:#475569;font-size:13px}
-    .sh-card ol,.sh-card ul{margin:6px 0 0;padding-left:18px;display:grid;gap:5px}
-    .sh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-    .sh-chip{padding:5px 9px;border-radius:999px;border:1px solid #c7d2fe;background:#eef2ff !important;color:#303F9F !important;font:600 11.5px/1.2 inherit;cursor:pointer}
-    .sh-chip:hover{background:#e0e7ff !important}
-    .sh-foot{padding:12px 16px;border-top:1px solid #e2e8f0;background:#f8fafc;display:grid;gap:8px}
-    .sh-search{width:100%;min-height:36px;padding:0 11px;border:1px solid #cbd5e1;border-radius:8px;font:13px/1 inherit;background:#fff;color:#0f172a}
-    .sh-support{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#64748b}
-    .sh-support a{color:#303F9F;font-weight:700;text-decoration:none}
-    @media print{.sh-fab,.sh-backdrop,.sh-drawer{display:none !important}}
+    .cp-fab{position:fixed;right:22px;bottom:22px;z-index:45;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 17px;border-radius:999px;border:0;background:linear-gradient(135deg,#303F9F 0%,#4f46e5 100%) !important;color:#fff !important;font:700 13px/1 Inter,ui-sans-serif,system-ui,sans-serif;box-shadow:0 10px 28px rgba(48,63,159,.36);cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+    .cp-fab:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(48,63,159,.48)}
+    .cp-popover{position:fixed;right:22px;bottom:78px;z-index:46;width:min(400px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 110px));background:rgba(255,255,255,.98);backdrop-filter:blur(10px);color:#0f172a;border:1px solid rgba(48,63,159,.16);border-top:3px solid #303F9F;border-radius:16px;box-shadow:0 22px 55px rgba(15,23,42,.22),0 4px 14px rgba(48,63,159,.1);display:none;flex-direction:column;overflow:hidden;font:13px/1.55 Inter,ui-sans-serif,system-ui,sans-serif;animation:cpPop .16s ease-out}
+    .cp-popover.is-open{display:flex}
+    @keyframes cpPop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .cp-head{padding:13px 16px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f8fafc}
+    .cp-head strong{font-size:14px;color:#0f172a;display:flex;align-items:center;gap:6px}
+    .cp-head small{display:block;font-size:11px;color:#64748b}
+    .cp-close{border:0;background:transparent !important;color:#64748b !important;font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}
+    .cp-search-wrap{padding:10px 14px;border-bottom:1px solid #e2e8f0;background:#fff;display:flex;gap:6px;align-items:center}
+    .cp-search{flex:1;min-height:34px;padding:0 11px;border:1px solid #cbd5e1;border-radius:8px;font:12.5px/1 inherit;background:#f8fafc;color:#0f172a}
+    .cp-search:focus{outline:2px solid rgba(48,63,159,.2);border-color:#303F9F;background:#fff}
+    .cp-tabs{display:flex;gap:6px;padding:8px 14px 0;background:#fff}
+    .cp-tab{padding:6px 10px;border:0;border-bottom:2px solid transparent;background:transparent !important;color:#64748b !important;font:700 12px/1 inherit;cursor:pointer}
+    .cp-tab.active{color:#303F9F !important;border-bottom-color:#303F9F}
+    .cp-body{flex:1;overflow-y:auto;padding:12px 14px;display:grid;gap:10px;align-content:start}
+    .cp-qa{border:1px solid #e2e8f0;border-radius:11px;background:#fff;padding:10px 12px}
+    .cp-qa summary{cursor:pointer;font-weight:700;font-size:13px;color:#0f172a;list-style:none;display:flex;justify-content:space-between;gap:8px}
+    .cp-qa summary::after{content:"+";color:#303F9F;font-weight:800}
+    .cp-qa[open] summary::after{content:"−"}
+    .cp-qa p{margin:8px 0 0;color:#475569;font-size:12.5px}
+    .cp-mod{display:inline-block;margin-bottom:4px;padding:1px 7px;border-radius:999px;background:#eef2ff;color:#303F9F;font-size:10px;font-weight:800;text-transform:uppercase}
+    .cp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .cp-chip{padding:5px 9px;border-radius:999px;border:1px solid #c7d2fe;background:#eef2ff !important;color:#303F9F !important;font:600 11.5px/1.2 inherit;cursor:pointer}
+    .cp-chip:hover{background:#e0e7ff !important}
+    .cp-foot{padding:10px 14px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px}
+    .cp-foot button,.cp-foot a{color:#303F9F !important;background:transparent !important;border:0;font:700 12px/1 inherit;cursor:pointer;text-decoration:none;padding:0}
+    .cp-spot-ring{outline:3px solid #303F9F !important;outline-offset:4px;border-radius:10px;transition:outline .15s ease}
+    @media print{.cp-fab,.cp-popover{display:none !important}}
 </style>
 
-<button type="button" id="sh-fab-btn" class="sh-fab" aria-label="Open smart help assistant" title="Help Assistant (Shift + ?)">
-    <span class="sh-fab-dot" id="sh-fab-dot"></span>
-    <span>? Help</span>
+<button type="button" id="cp-fab-btn" class="cp-fab" aria-label="Open eRPH Copilot" title="eRPH Copilot (Shift + ?)">
+    <span aria-hidden="true">✦</span>
+    <span>eRPH 助手</span>
 </button>
 
-<div id="sh-backdrop" class="sh-backdrop"></div>
-<aside id="sh-drawer" class="sh-drawer" role="dialog" aria-modal="true" aria-label="Smart Context Help">
-    <div class="sh-head">
+<section id="cp-popover" class="cp-popover" role="dialog" aria-modal="false" aria-label="eRPH Copilot">
+    <header class="cp-head">
         <div>
-            <strong>eRPH Pro Smart Assistant</strong>
-            <small>Context: {{ $helpRoute }} · {{ $helpSchoolCode }} (Shift + ?)</small>
+            <strong><span style="color:#303F9F">✦</span> {{ $currentSection['title'] }}</strong>
+            <small>{{ $helpSchoolCode }} · {{ $helpRoute }} · Shift+?</small>
         </div>
-        <button type="button" id="sh-close-btn" class="sh-close" aria-label="Close">&times;</button>
+        <button type="button" id="cp-close-btn" class="cp-close" aria-label="Close">&times;</button>
+    </header>
+
+    <div class="cp-search-wrap">
+        <input type="search" id="cp-search" class="cp-search" placeholder="搜全站问题（如：PDF、DELIMa、平行班、OCR）...">
     </div>
 
-    <div class="sh-body" id="sh-items">
-        @if($helpContext === 'rph')
-            <section class="sh-card" data-sh-item>
-                <h4>Weekly RPH 3-Step Guide</h4>
-                <ol>
-                    <li>Switch <strong>Mon–Fri Tabs</strong> to view Period 1 to the last period.</li>
-                    <li>Pick <strong>Theme → SK → SP</strong> in the DSKP bar; labels auto-switch to BM / EN / 中文 / தமிழ்.</li>
-                    <li>Click <strong>Batch Submit Week</strong> or <strong>Print Weekly PDF</strong> when done.</li>
-                </ol>
-            </section>
-            <section class="sh-card" data-sh-item>
-                <h4>1-Click Teaching Phrases (Bloom · PAK-21 · PBD)</h4>
-                <p>Click any chip to insert into your active field (or copy):</p>
-                <div class="sh-chips">
-                    <button type="button" class="sh-chip" data-sh-insert="Murid dapat mengenal pasti dan menghuraikan">BM: Mengenal pasti</button>
-                    <button type="button" class="sh-chip" data-sh-insert="Aktiviti PAK-21: Gallery Walk & Think-Pair-Share">PAK-21: Gallery Walk</button>
-                    <button type="button" class="sh-chip" data-sh-insert="PBD: Pemerhatian, Lisan & Lembaran Kerja (TP 4)">PBD: TP 4</button>
-                    <button type="button" class="sh-chip" data-sh-insert="Pupils will be able to analyse and explain">EN: Analyse &amp; Explain</button>
-                    <button type="button" class="sh-chip" data-sh-insert="学生能够正确理解并运用本课词汇造句。">中文: 理解与造句</button>
-                    <button type="button" class="sh-chip" data-sh-insert="21世纪教学活动：分组讨论与成果展示">中文: 分组展示</button>
+    @if($helpContext === 'rph')
+        <div class="cp-tabs">
+            <button type="button" class="cp-tab active" data-cp-tab="qa">本页 Q&amp;A</button>
+            <button type="button" class="cp-tab" data-cp-tab="phrases">常用词库 / 反思模板</button>
+        </div>
+    @endif
+
+    <div class="cp-body" id="cp-qa-pane"></div>
+
+    @if($helpContext === 'rph')
+        <div class="cp-body" id="cp-phrases-pane" style="display:none">
+            <div class="cp-qa">
+                <span class="cp-mod">一键插入 / 复制</span>
+                <p style="margin-top:4px">点击下方词条直接插入当前聚焦的输入框（或自动复制到剪贴板）：</p>
+                <div class="cp-chips">
+                    <button type="button" class="cp-chip" data-cp-insert="Murid dapat mengenal pasti dan menghuraikan">BM: Mengenal pasti</button>
+                    <button type="button" class="cp-chip" data-cp-insert="Aktiviti PAK-21: Gallery Walk & Think-Pair-Share">PAK-21: Gallery Walk</button>
+                    <button type="button" class="cp-chip" data-cp-insert="PBD: Pemerhatian, Lisan & Lembaran Kerja (TP 4)">PBD: TP 4</button>
+                    <button type="button" class="cp-chip" data-cp-insert="Pupils will be able to analyse and explain">EN: Analyse &amp; Explain</button>
+                    <button type="button" class="cp-chip" data-cp-insert="__/30 位学生达标，__ 位学生进行课后辅导。">中文: 达标反思</button>
+                    <button type="button" class="cp-chip" data-cp-insert="21世纪教学活动：分组讨论与成果展示">中文: 分组展示</button>
                 </div>
-            </section>
-            <section class="sh-card" data-sh-item>
-                <h4>Troubleshooting · 平行班 / 课表缺失</h4>
-                <p>Missing a period? Check <strong>My Timetable (OCR)</strong> to confirm your active slots. Teaching parallel classes (e.g. 5A/5B)? Use <strong>⧉ Copy Class</strong> inside the card (reflection auto-clears).</p>
-            </section>
-        @elseif($helpContext === 'timetable')
-            <section class="sh-card" data-sh-item>
-                <h4>Timetable Photo &amp; Zero-AI CSV OCR</h4>
-                <ol>
-                    <li>Snap a clear photo of your Jadual Waktu or upload a <code>.csv</code> / <code>.txt</code> file.</li>
-                    <li>Original photo is archived privately (SHA-256).</li>
-                    <li>Review double periods if needed, then click <strong>Apply &amp; Activate</strong> to auto-fill Weekly RPH.</li>
-                </ol>
-            </section>
-        @elseif($helpContext === 'management')
-            <section class="sh-card" data-sh-item>
-                <h4>School Leader &amp; Admin Guide</h4>
-                <ul>
-                    <li><strong>DELIMa Bulk Invite</strong>: Paste <code>@moe-dl.edu.my</code> lists freely; names and duplicates are cleaned automatically.</li>
-                    <li><strong>Weekly Review</strong>: Check RPH Submission Reports for on-time rates and print weekly packets.</li>
-                    <li><strong>Official Website</strong>: Configure school motto, Principal message, and PPD in setup/settings.</li>
-                </ul>
-            </section>
-        @else
-            <section class="sh-card" data-sh-item>
-                <h4>{{ $helpIsDemo ? 'Ghost Demo 1-Minute Guided Tour' : 'Getting Started with eRPH Pro' }}</h4>
-                <ol>
-                    <li>Enter as <strong>Teacher</strong> and draft a lesson in <strong>Write RPH (Weekly)</strong>.</li>
-                    <li>Use the top Ghost Sandbox bar to switch to <strong>Principal</strong>.</li>
-                    <li>Open <strong>RPH Submission Reports</strong> or <strong>Annual Plan (RPT 2027)</strong>.</li>
-                </ol>
-            </section>
-        @endif
-
-        <section class="sh-card" data-sh-item>
-            <h4>Quick Reference · 打印 / RPT 2027 / DELIMa</h4>
-            <p>All prints (Single RPH, Weekly Packet, RPT 2027) format cleanly for A4 PDF via browser Print. Teachers sign in with Google Workspace or DELIMa (<code>@moe-dl.edu.my</code>).</p>
-        </section>
-    </div>
-
-    <div class="sh-foot">
-        <input type="search" id="sh-search" class="sh-search" placeholder="Filter help (e.g. 打印, 平行班, DELIMa, OCR, RPT)...">
-        <div class="sh-support">
-            <span>Can't find an answer?</span>
-            <a href="mailto:hello@erphpro.com?subject={{ rawurlencode('eRPH Pro Support ['.$helpSchoolCode.' · '.$helpRoute.']') }}">Contact Support &rarr;</a>
+            </div>
         </div>
-    </div>
-</aside>
+    @endif
 
+    <footer class="cp-foot">
+        <button type="button" id="cp-tour-btn">✨ 带我走一遍当前页面</button>
+        <a href="mailto:hello@erphpro.com?subject={{ rawurlencode('eRPH Pro Support ['.$helpSchoolCode.' · '.$helpRoute.']') }}">联系支援 &rarr;</a>
+    </footer>
+</section>
+
+@php
+    $cpPayload = [
+        'context' => $helpContext,
+        'all' => $flatKb,
+    ];
+@endphp
 <script>
 (function () {
-    const fab = document.getElementById('sh-fab-btn');
-    const dot = document.getElementById('sh-fab-dot');
-    const drawer = document.getElementById('sh-drawer');
-    const backdrop = document.getElementById('sh-backdrop');
-    const closeBtn = document.getElementById('sh-close-btn');
-    const search = document.getElementById('sh-search');
-    if (!fab || !drawer || !backdrop) return;
-
-    if (localStorage.getItem('erph_help_seen') === '1' && dot) dot.style.display = 'none';
+    const DATA = @json($cpPayload);
+    const fab = document.getElementById('cp-fab-btn');
+    const pop = document.getElementById('cp-popover');
+    const closeBtn = document.getElementById('cp-close-btn');
+    const search = document.getElementById('cp-search');
+    const qaPane = document.getElementById('cp-qa-pane');
+    const phrasesPane = document.getElementById('cp-phrases-pane');
+    const tourBtn = document.getElementById('cp-tour-btn');
+    if (!fab || !pop || !qaPane) return;
 
     let lastEditable = null;
     document.addEventListener('focusin', (e) => {
         if (e.target && (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type === 'text'))) {
-            if (!drawer.contains(e.target)) lastEditable = e.target;
+            if (!pop.contains(e.target)) lastEditable = e.target;
         }
     });
 
-    const openDrawer = () => {
-        drawer.classList.add('is-open');
-        backdrop.classList.add('is-open');
-        localStorage.setItem('erph_help_seen', '1');
-        if (dot) dot.style.display = 'none';
-    };
-    const closeDrawer = () => {
-        drawer.classList.remove('is-open');
-        backdrop.classList.remove('is-open');
-    };
+    function renderQa(query) {
+        const q = (query || '').toLowerCase().trim();
+        const list = q
+            ? DATA.all.filter(it => (it.q + ' ' + it.a + ' ' + it.module).toLowerCase().includes(q))
+            : DATA.all.filter(it => it.ctx === DATA.context);
 
-    fab.addEventListener('click', openDrawer);
-    closeBtn?.addEventListener('click', closeDrawer);
-    backdrop.addEventListener('click', closeDrawer);
+        if (!list.length) {
+            qaPane.innerHTML = '<p style="color:#64748b;margin:8px 0">没有找到匹配条目，可点击右下角「联系支援」反馈。</p>';
+            return;
+        }
+        qaPane.innerHTML = '';
+        list.forEach((it, i) => {
+            const d = document.createElement('details');
+            d.className = 'cp-qa';
+            if (i === 0 && !q) d.open = true;
+            d.innerHTML = (q ? '<span class="cp-mod">' + it.module + '</span>' : '') +
+                '<summary>' + it.q + '</summary><p>' + it.a + '</p>';
+            qaPane.appendChild(d);
+        });
+    }
 
+    renderQa('');
+    search?.addEventListener('input', (e) => renderQa(e.target.value));
+
+    const togglePop = () => pop.classList.toggle('is-open');
+    const closePop = () => pop.classList.remove('is-open');
+
+    fab.addEventListener('click', togglePop);
+    closeBtn?.addEventListener('click', closePop);
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+        if (e.key === 'Escape' && pop.classList.contains('is-open')) closePop();
         if (e.shiftKey && e.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || '')) {
             e.preventDefault();
-            drawer.classList.contains('is-open') ? closeDrawer() : openDrawer();
+            togglePop();
         }
     });
 
-    document.querySelectorAll('[data-sh-insert]').forEach((chip) => {
+    document.querySelectorAll('[data-cp-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const t = btn.getAttribute('data-cp-tab');
+            document.querySelectorAll('[data-cp-tab]').forEach(b => b.classList.toggle('active', b === btn));
+            if (qaPane) qaPane.style.display = t === 'qa' ? 'grid' : 'none';
+            if (phrasesPane) phrasesPane.style.display = t === 'phrases' ? 'grid' : 'none';
+        });
+    });
+
+    document.querySelectorAll('[data-cp-insert]').forEach(chip => {
         chip.addEventListener('click', () => {
-            const text = chip.getAttribute('data-sh-insert') || '';
+            const text = chip.getAttribute('data-cp-insert') || '';
             if (lastEditable) {
                 lastEditable.value = lastEditable.value ? lastEditable.value + '\n' + text : text;
                 lastEditable.dispatchEvent(new Event('input', { bubbles: true }));
-                chip.textContent = 'Inserted ✓';
-                setTimeout(() => closeDrawer(), 350);
+                chip.textContent = '已插入 ✓';
             } else if (navigator.clipboard) {
                 navigator.clipboard.writeText(text);
-                chip.textContent = 'Copied ✓';
+                chip.textContent = '已复制 ✓';
             }
         });
     });
 
-    search?.addEventListener('input', (e) => {
-        const q = (e.target.value || '').toLowerCase().trim();
-        document.querySelectorAll('[data-sh-item]').forEach((item) => {
-            item.style.display = !q || item.textContent.toLowerCase().includes(q) ? '' : 'none';
-        });
+    tourBtn?.addEventListener('click', () => {
+        closePop();
+        const targets = ['.day-tabs', '.period-card:not(.is-collapsed)', '.ws-heading .ws-btn', '.ws-aside']
+            .map(sel => document.querySelector(sel)).filter(Boolean);
+        let idx = 0;
+        const step = () => {
+            document.querySelectorAll('.cp-spot-ring').forEach(el => el.classList.remove('cp-spot-ring'));
+            if (idx >= targets.length) return;
+            const el = targets[idx++];
+            el.classList.add('cp-spot-ring');
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            setTimeout(step, 1400);
+        };
+        step();
     });
 })();
 </script>
