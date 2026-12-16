@@ -247,7 +247,7 @@
                             </div>
                             <div class="rph-field">
                                 <label data-i18n="class_name">Class / Year</label>
-                                <input type="text" name="class_name" value="{{ $card['class_name'] }}" placeholder="e.g. 5 Bestari / 4A" required>
+                                <input type="text" name="class_name" value="{{ $card['class_name'] }}" placeholder="e.g. 5 Bestari / 4A" required data-class-input>
                             </div>
                             <div class="rph-field">
                                 <label data-i18n="start_time">Start Time</label>
@@ -257,17 +257,41 @@
                                 <label data-i18n="end_time">End Time</label>
                                 <input type="time" name="end_time" value="{{ $card['end_time'] }}">
                             </div>
+                            <div class="rph-field full" style="padding:12px;border:1px solid #99f6e4;border-radius:10px;background:#f0fdfa">
+                                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+                                    <strong style="font-size:12px;color:#115e59;text-transform:uppercase;letter-spacing:.06em">DSKP / KP2027 Adaptive Picker &amp; Digital Textbook</strong>
+                                    <a href="#" target="_blank" rel="noopener" data-textbook-link style="font-size:12px;font-weight:700;color:#0f766e;text-decoration:underline;display:none">📖 Open Buku Teks Digital</a>
+                                </div>
+                                <div class="rph-grid" style="gap:10px">
+                                    <div class="rph-field">
+                                        <label data-i18n="dskp_topic">Select Theme / Topic (DSKP)</label>
+                                        <select data-dskp-topic><option value="">— Loading DSKP topics... —</option></select>
+                                    </div>
+                                    <div class="rph-field">
+                                        <label data-i18n="dskp_sk">Select Content Standard (SK)</label>
+                                        <select data-dskp-sk><option value="">— Select Topic first —</option></select>
+                                    </div>
+                                    <div class="rph-field">
+                                        <label data-i18n="dskp_sp">Select Learning Standard (SP)</label>
+                                        <select data-dskp-sp><option value="">— Select SK first —</option></select>
+                                    </div>
+                                    <div class="rph-field">
+                                        <label data-i18n="textbook_ref">Digital Textbook Reference</label>
+                                        <input type="text" name="textbook_reference" value="" placeholder="Auto-filled from DSKP / Buku Teks Digital" data-textbook-input>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="rph-field full">
                                 <label data-i18n="title">Lesson Title / Topic</label>
-                                <input type="text" name="title" value="{{ $card['title'] }}" placeholder="Topic / Tajuk / 课题" required>
+                                <input type="text" name="title" value="{{ $card['title'] }}" placeholder="Topic / Tajuk / 课题" required data-title-input>
                             </div>
                             <div class="rph-field">
                                 <label data-i18n="content_standard">Content Standard (SK)</label>
-                                <textarea name="content_standard">{{ $card['content_standard'] }}</textarea>
+                                <textarea name="content_standard" data-sk-input>{{ $card['content_standard'] }}</textarea>
                             </div>
                             <div class="rph-field">
                                 <label data-i18n="standards">Learning Standard (SP)</label>
-                                <textarea name="standards">{{ $card['standards'] }}</textarea>
+                                <textarea name="standards" data-sp-input>{{ $card['standards'] }}</textarea>
                             </div>
                             <div class="rph-field full">
                                 <label data-i18n="objectives">Learning Objectives</label>
@@ -311,51 +335,13 @@
 @push('scripts')
 <script>
 (function () {
-    const I18N = {
-        ms: {
-            subject: 'Mata Pelajaran', class_name: 'Kelas / Tahun', start_time: 'Masa Mula', end_time: 'Masa Tamat',
-            title: 'Tajuk / Tema', content_standard: 'Standard Kandungan (SK)', standards: 'Standard Pembelajaran (SP)',
-            objectives: 'Objektif Pembelajaran', activities: 'Aktiviti PdPc', assessment: 'Pentaksiran Bilik Darjah (PBD)',
-            emk: 'EMK / PAK21', reflection: 'Refleksi / Impak', save_btn: 'Simpan Draf RPH',
-            pills: [
-                '__/30 murid mencapai objektif PdPc. __ murid diberi bimbingan.',
-                'PdPc ditangguhkan kerana aktiviti sekolah / cuti umum.',
-                'Semua murid melibatkan diri secara aktif dalam aktiviti PAK21.'
-            ]
-        },
-        en: {
-            subject: 'Subject', class_name: 'Class / Year', start_time: 'Start Time', end_time: 'End Time',
-            title: 'Lesson Title / Topic', content_standard: 'Content Standard (CS)', standards: 'Learning Standard (LS)',
-            objectives: 'Learning Objectives', activities: 'Teaching & Learning Activities', assessment: 'Classroom Assessment (PBD)',
-            emk: 'CCE / PAK21', reflection: 'Reflection / Impact', save_btn: 'Save Draft RPH',
-            pills: [
-                '__/30 pupils achieved the learning objectives. __ pupils given guidance.',
-                'Lesson postponed due to school programme / public holiday.',
-                'Pupils participated actively in group activities.'
-            ]
-        },
-        zh: {
-            subject: '科目', class_name: '班级 / 年级', start_time: '开始时间', end_time: '结束时间',
-            title: '课题 / 单元', content_standard: '内容标准 (SK)', standards: '学习标准 (SP)',
-            objectives: '学习目标', activities: '教学活动 (PdPc)', assessment: '课堂评估 (PBD)',
-            emk: '跨课程元素 (EMK) / 21世纪教学', reflection: '教学反思', save_btn: '保存教案草稿',
-            pills: [
-                '__/30 位学生达标，__ 位学生进行课后辅导。',
-                '因学校活动/公共假期，本堂课顺延。',
-                '学生积极参与分组讨论与课堂互动。'
-            ]
-        },
-        ta: {
-            subject: 'பாடம்', class_name: 'வகுப்பு / ஆண்டு', start_time: 'தொடக்க நேரம்', end_time: 'முடிவு நேரம்',
-            title: 'தலைப்பு', content_standard: 'உள்ளடக்கத் தரம்', standards: 'கற்றல் தரம்',
-            objectives: 'கற்றல் நோக்கம்', activities: 'கற்றல் கற்பித்தல் நடவடிக்கைகள்', assessment: 'மதிப்பீடு (PBD)',
-            emk: 'விரவி வரும் கூறுகள் / PAK21', reflection: 'சிந்தனை மீட்சி', save_btn: 'வரைவைச் சேமி',
-            pills: [
-                '__/30 மாணவர்கள் கற்றல் நோக்கத்தை அடைந்தனர். __ மாணவர்களுக்கு வழிகாட்டல் வழங்கப்பட்டது.',
-                'பள்ளி நிகழ்வு காரணமாகப் பாடம் ஒத்திவைக்கப்பட்டது.'
-            ]
-        }
-    };
+    const I18N = @json([
+        'ms' => trans('rph', [], 'ms'),
+        'en' => trans('rph', [], 'en'),
+        'zh' => trans('rph', [], 'zh'),
+        'ta' => trans('rph', [], 'ta'),
+    ]);
+    const DSKP_LOOKUP_URL = @json(route('dskp.lookup'));
 
     function inferLang(subject, schoolType) {
         const s = (subject || '').toLowerCase();
@@ -406,12 +392,112 @@
     function initCard(card) {
         const schoolType = card.getAttribute('data-school-type') || 'SK';
         const subjInput = card.querySelector('[data-subject-input]');
-        applyLang(card, inferLang(subjInput ? subjInput.value : '', schoolType));
+        const classInput = card.querySelector('[data-class-input]');
+        const topicSel = card.querySelector('[data-dskp-topic]');
+        const skSel = card.querySelector('[data-dskp-sk]');
+        const spSel = card.querySelector('[data-dskp-sp]');
+        const titleInput = card.querySelector('[data-title-input]');
+        const skInput = card.querySelector('[data-sk-input]');
+        const spInput = card.querySelector('[data-sp-input]');
+        const tbInput = card.querySelector('[data-textbook-input]');
+        const tbLink = card.querySelector('[data-textbook-link]');
+        let dskpItems = [];
 
+        async function loadDskp() {
+            const subject = (subjInput?.value || '').trim();
+            const cls = (classInput?.value || '').trim();
+            if (!topicSel) return;
+            try {
+                const url = DSKP_LOOKUP_URL + '?subject=' + encodeURIComponent(subject) + '&class_name=' + encodeURIComponent(cls);
+                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+                dskpItems = Array.isArray(data.items) ? data.items : [];
+
+                if (data.textbook && tbLink) {
+                    tbLink.href = data.textbook.url;
+                    tbLink.textContent = '📖 ' + data.textbook.label;
+                    tbLink.style.display = 'inline';
+                    if (tbInput && !tbInput.value) tbInput.value = data.textbook.label;
+                }
+
+                const themes = [...new Set(dskpItems.map(i => i.theme).filter(Boolean))];
+                topicSel.innerHTML = '<option value="">— ' + (themes.length ? 'Select Theme / Topic (' + themes.length + ')' : 'No DSKP rows matched') + ' —</option>';
+                themes.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t;
+                    opt.textContent = t;
+                    topicSel.appendChild(opt);
+                });
+                populateSk('');
+            } catch {}
+        }
+
+        function populateSk(theme) {
+            if (!skSel) return;
+            const filtered = theme ? dskpItems.filter(i => i.theme === theme) : dskpItems;
+            const sks = [...new Set(filtered.map(i => (i.sk_code ? i.sk_code + ' ' : '') + i.title).filter(Boolean))];
+            skSel.innerHTML = '<option value="">— Select SK (' + sks.length + ') —</option>';
+            sks.forEach(sk => {
+                const opt = document.createElement('option');
+                opt.value = sk;
+                opt.textContent = sk;
+                skSel.appendChild(opt);
+            });
+            populateSp(theme, '');
+        }
+
+        function populateSp(theme, skLabel) {
+            if (!spSel) return;
+            const filtered = dskpItems.filter(i => {
+                const matchTheme = !theme || i.theme === theme;
+                const fullSk = (i.sk_code ? i.sk_code + ' ' : '') + i.title;
+                const matchSk = !skLabel || fullSk === skLabel;
+                return matchTheme && matchSk;
+            });
+            spSel.innerHTML = '<option value="">— Select SP (' + filtered.length + ') —</option>';
+            filtered.forEach(i => {
+                const opt = document.createElement('option');
+                const label = (i.sp_code ? i.sp_code + ' ' : '') + (i.description || i.title);
+                opt.value = label;
+                opt.textContent = label.slice(0, 120);
+                opt.dataset.textbookRef = i.textbook_ref || '';
+                spSel.appendChild(opt);
+            });
+        }
+
+        topicSel?.addEventListener('change', () => {
+            const val = topicSel.value;
+            if (val && titleInput) titleInput.value = val;
+            populateSk(val);
+        });
+        skSel?.addEventListener('change', () => {
+            const val = skSel.value;
+            if (val && skInput) skInput.value = val;
+            populateSp(topicSel?.value || '', val);
+        });
+        spSel?.addEventListener('change', () => {
+            const val = spSel.value;
+            if (val && spInput) spInput.value = val;
+            const selectedOpt = spSel.options[spSel.selectedIndex];
+            if (selectedOpt?.dataset?.textbookRef && tbInput) {
+                tbInput.value = selectedOpt.dataset.textbookRef;
+            }
+        });
+
+        applyLang(card, inferLang(subjInput ? subjInput.value : '', schoolType));
+        loadDskp();
+
+        let lookupTimer = null;
+        const scheduleLookup = () => { clearTimeout(lookupTimer); lookupTimer = setTimeout(loadDskp, 350); };
         if (subjInput) {
             subjInput.addEventListener('input', () => {
                 applyLang(card, inferLang(subjInput.value, schoolType));
+                scheduleLookup();
             });
+        }
+        if (classInput) {
+            classInput.addEventListener('input', scheduleLookup);
         }
 
         card.querySelectorAll('[data-lang-btn]').forEach(btn => {
